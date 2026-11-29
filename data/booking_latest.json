@@ -1,13 +1,13 @@
 {
- "date": "2026-11-28",
- "checked_at": "2026-11-28T22:54:07Z",
+ "date": "2026-11-29",
+ "checked_at": "2026-11-29T14:29:34Z",
  "runner": "github-actions",
  "results": [
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-1-1-hotel-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:37:19Z",
+   "checked_at": "2026-11-29T14:26:09Z",
    "price_gbp": 2842.41,
    "price_any_gbp": 1847.57,
    "genius_gbp": null,
@@ -21,10 +21,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-1-jw-marriott-hotel-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:37:27Z",
+   "checked_at": "2026-11-29T14:26:18Z",
    "price_gbp": 1826.24,
    "price_any_gbp": 1826.24,
    "genius_gbp": null,
@@ -38,12 +38,12 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-1-hotel-toranomon-hills",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:37:39Z",
-   "price_gbp": 1665.33,
-   "price_any_gbp": 1380.42,
+   "checked_at": "2026-11-29T14:26:33Z",
+   "price_gbp": 1647.79,
+   "price_any_gbp": 1362.87,
    "genius_gbp": null,
    "before_discount_gbp": null,
    "price_jpy": null,
@@ -55,10 +55,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-1-the-prince-sakura-tower-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:37:48Z",
+   "checked_at": "2026-11-29T14:26:43Z",
    "price_gbp": 2129.23,
    "price_any_gbp": 2129.23,
    "genius_gbp": null,
@@ -72,16 +72,16 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-1-ana-intercontinental-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:38:03Z",
-   "price_gbp": 1158.2,
-   "price_any_gbp": 1123.8,
+   "checked_at": "2026-11-29T14:26:57Z",
+   "price_gbp": 1153.42,
+   "price_any_gbp": 1119.16,
    "genius_gbp": null,
    "before_discount_gbp": null,
    "price_jpy": null,
-   "room": "Premium Twin Room",
+   "room": "Premium King Room",
    "taxes_included": true,
    "refundable": true,
    "free_cancellation_until": "2027-07-08",
@@ -89,10 +89,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-1-the-prince-park-tower-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:38:13Z",
+   "checked_at": "2026-11-29T14:27:07Z",
    "price_gbp": 1257.65,
    "price_any_gbp": 1257.65,
    "genius_gbp": null,
@@ -106,10 +106,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-1-grand-prince-hotel-shin-takanawa",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:38:23Z",
+   "checked_at": "2026-11-29T14:27:17Z",
    "price_gbp": 909.81,
    "price_any_gbp": 909.81,
    "genius_gbp": null,
@@ -123,10 +123,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "osaka-the-osaka-station-hotel",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:38:30Z",
+   "checked_at": "2026-11-29T14:27:27Z",
    "price_gbp": 1408.74,
    "price_any_gbp": 1408.74,
    "genius_gbp": null,
@@ -140,10 +140,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "osaka-the-gate-hotel-osaka-by-hulic",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:38:37Z",
+   "checked_at": "2026-11-29T14:27:34Z",
    "price_gbp": 1520.77,
    "price_any_gbp": 1520.77,
    "genius_gbp": null,
@@ -157,16 +157,16 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "osaka-rihga-royal-hotel-osaka",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:38:53Z",
-   "price_gbp": 729.49,
-   "price_any_gbp": 707.61,
+   "checked_at": "2026-11-29T14:27:50Z",
+   "price_gbp": 723.04,
+   "price_any_gbp": 701.35,
    "genius_gbp": null,
    "before_discount_gbp": null,
    "price_jpy": null,
-   "room": "Standard King Room",
+   "room": "Standard Room with Two Double Beds and One Sofa Bed",
    "taxes_included": true,
    "refundable": true,
    "free_cancellation_until": "2027-07-12",
@@ -174,10 +174,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "osaka-the-royal-park-hotel-iconic-osaka-midosuji",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:38:59Z",
+   "checked_at": "2026-11-29T14:28:00Z",
    "price_gbp": 685.59,
    "price_any_gbp": 685.59,
    "genius_gbp": null,
@@ -191,10 +191,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "kyoto-dusit-thani-kyoto",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T22:54:07Z",
+   "checked_at": "2026-11-29T14:28:07Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -208,10 +208,10 @@
    "status": "error: hotel not in search results"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "kyoto-hotel-the-celestine-kyoto-gion",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:39:17Z",
+   "checked_at": "2026-11-29T14:28:15Z",
    "price_gbp": 498.38,
    "price_any_gbp": 498.38,
    "genius_gbp": null,
@@ -225,10 +225,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "kyoto-the-thousand-kyoto",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:39:26Z",
+   "checked_at": "2026-11-29T14:28:24Z",
    "price_gbp": 442.86,
    "price_any_gbp": 442.86,
    "genius_gbp": null,
@@ -242,10 +242,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "kyoto-hilton-kyoto",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:39:42Z",
+   "checked_at": "2026-11-29T14:28:39Z",
    "price_gbp": 516.1,
    "price_any_gbp": 428.37,
    "genius_gbp": null,
@@ -259,10 +259,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-2-jw-marriott-hotel-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:39:49Z",
+   "checked_at": "2026-11-29T14:28:45Z",
    "price_gbp": 943.37,
    "price_any_gbp": 943.37,
    "genius_gbp": null,
@@ -276,12 +276,12 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-2-gajoen-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:40:05Z",
+   "checked_at": "2026-11-29T14:29:02Z",
    "price_gbp": 1320.52,
-   "price_any_gbp": 1130.16,
+   "price_any_gbp": 1130.1,
    "genius_gbp": null,
    "before_discount_gbp": null,
    "price_jpy": null,
@@ -293,10 +293,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-2-the-prince-sakura-tower-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:40:15Z",
+   "checked_at": "2026-11-29T14:29:10Z",
    "price_gbp": 1064.62,
    "price_any_gbp": 1064.62,
    "genius_gbp": null,
@@ -310,10 +310,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-2-grand-prince-hotel-takanawa",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:40:21Z",
+   "checked_at": "2026-11-29T14:29:17Z",
    "price_gbp": 618.75,
    "price_any_gbp": 618.75,
    "genius_gbp": null,
@@ -327,12 +327,12 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-2-intercontinental-tokyo-bay",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:40:28Z",
-   "price_gbp": 575.75,
-   "price_any_gbp": 575.75,
+   "checked_at": "2026-11-29T14:29:26Z",
+   "price_gbp": 568.1,
+   "price_any_gbp": 568.1,
    "genius_gbp": null,
    "before_discount_gbp": null,
    "price_jpy": null,
@@ -344,10 +344,10 @@
    "status": "ok"
   },
   {
-   "date": "2026-11-28",
+   "date": "2026-11-29",
    "option_id": "tokyo-2-grand-prince-hotel-shin-takanawa",
    "site": "Booking.com",
-   "checked_at": "2026-11-28T00:40:34Z",
+   "checked_at": "2026-11-29T14:29:34Z",
    "price_gbp": 465.99,
    "price_any_gbp": 465.99,
    "genius_gbp": null,
