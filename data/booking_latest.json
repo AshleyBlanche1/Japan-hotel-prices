@@ -1,6 +1,6 @@
 {
  "date": "2026-11-29",
- "checked_at": "2026-11-29T14:29:34Z",
+ "checked_at": "2026-11-29T23:15:06Z",
  "runner": "github-actions",
  "results": [
   {
@@ -194,7 +194,7 @@
    "date": "2026-11-29",
    "option_id": "kyoto-dusit-thani-kyoto",
    "site": "Booking.com",
-   "checked_at": "2026-11-29T14:28:07Z",
+   "checked_at": "2026-11-29T23:15:06Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
