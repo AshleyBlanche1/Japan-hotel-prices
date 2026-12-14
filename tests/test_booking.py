@@ -13,7 +13,7 @@ JW, HILTON = 14630603, 12078874
 FIELDS = ["date", "option_id", "site", "checked_at", "price_gbp", "price_any_gbp", "genius_gbp",
           "before_discount_gbp", "price_jpy", "room", "taxes_included", "refundable",
           "free_cancellation_until", "source", "status"]
-STATUSES = ("ok", "non-refundable only", "sold out", "robot check")
+STATUSES = ("ok", "non-refundable only", "sold out", "robot check", bc.NOT_LISTED)
 
 
 def result(hid, amount, fc=True, charges="Includes taxes and charges", sold_out=False, currency="GBP",
@@ -90,7 +90,7 @@ def test_no_price():
     assert fields(page(result(277479, 2103.58, occupancy=0, charges="Additional charges may apply")), 277479)["price_gbp"] == 2103.58
     assert fields(page(result(JW, 900.0, occupancy=1)), JW)["status"] == "error: no rate for 2 adults + 1 child"
     assert fields(page(result(JW, 900.0, sold_out=True)), JW)["status"] == "sold out"
-    assert fields(page(result(1, 900.0)), JW)["status"] == "error: hotel not in search results"
+    assert fields(page(result(1, 900.0)), JW)["status"] == bc.NOT_LISTED  # a warning, not an error
     assert fields(page(result(JW, 900.0, currency="JPY")), JW)["status"].startswith("error")
     r = fields(page(result(JW, None)), JW)
     assert all(r[k] is None for k in ("price_gbp", "price_any_gbp", "room", "taxes_included")) and r["refundable"] is False
@@ -157,7 +157,8 @@ def test_file_format_and_robot_check():
         return bc.run(bc.HOTELS, os.path.join(d, "latest.json"))
     # Challenge on the 4th option: it and every later option are "robot check", nothing more is asked
     doc, asked = with_fake_check({"the-prince-sakura-tower-tokyo": bc.RobotCheck("HTTP 202")}, go)
-    assert list(doc) == ["date", "checked_at", "runner", "results"] and doc["runner"] in ("mac", "github-actions")
+    assert list(doc) == ["date", "checked_at", "runner", "attempts", "unpriced_since", "results"]
+    assert doc["runner"] in ("mac", "github-actions") and doc["attempts"] == 1 and doc["unpriced_since"] == {}
     assert [r["option_id"] for r in doc["results"]] == [h[0] for h in bc.HOTELS]  # exactly 21, in order
     assert all(list(r) == FIELDS and r["date"] == doc["date"] for r in doc["results"])
     assert [r["status"] for r in doc["results"]][3:] == ["robot check"] * 18 and len(asked) == 4
@@ -168,55 +169,91 @@ def test_file_format_and_robot_check():
     assert doc["results"][14]["price_gbp"] is None and doc["results"][15]["status"] == "ok"
 
 
+def prev_doc(date, status_for, attempts=None):
+    doc = {"date": date, "checked_at": "x", "runner": "github-actions", "results": [
+        dict(bc.row(date, h[0], "earlier", dict(bc.EMPTY, price_gbp=1.0, price_any_gbp=1.0, status="ok"), "GitHub"),
+             status=status_for(i)) for i, h in enumerate(bc.HOTELS)]}
+    if attempts is not None:
+        doc["attempts"] = attempts
+    return doc
+
+
+def go_with(prev, **kw):
+    def go(d):
+        p = os.path.join(d, "latest.json")
+        json.dump(prev, open(p, "w"))
+        return bc.run(bc.HOTELS, p, **kw)
+    return go
+
+
 def test_same_day_rerun():
     today = bc.datetime.now(bc.LONDON).date().isoformat()
 
-    def prev_doc(date, status_for):
-        return {"date": date, "checked_at": "x", "runner": "github-actions", "results": [
-            dict(bc.row(date, h[0], "earlier", dict(bc.EMPTY, price_gbp=1.0, price_any_gbp=1.0, status="ok"), "GitHub"),
-                 status=status_for(i)) for i, h in enumerate(bc.HOTELS)]}
-
-    def go_with(prev, **kw):
-        def go(d):
-            p = os.path.join(d, "latest.json")
-            json.dump(prev, open(p, "w"))
-            return bc.run(bc.HOTELS, p, **kw)
-        return go
-
-    # The single second attempt: only the "robot check" options (here 3..20) are asked again
+    # A second attempt: only the "robot check" options (here 3..20) are asked again
     state = {}
-    robot_from_3 = prev_doc(today, lambda i: "robot check" if i > 2 else "ok")
-    doc, asked = with_fake_check({}, go_with(robot_from_3, retry_robot_check=True, state=state))
-    assert asked == [h[1] for h in bc.HOTELS[3:]] and state["blocked"] is False
+    robot_from_3 = prev_doc(today, lambda i: "robot check" if i > 2 else "ok", attempts=1)
+    doc, asked = with_fake_check({}, go_with(robot_from_3, state=state))
+    assert asked == [h[1] for h in bc.HOTELS[3:]] and state["blocked"] is False and state["acted"] is True
     assert [r["status"] for r in doc["results"]] == ["ok"] * 21 and doc["results"][0]["checked_at"] == "earlier"
-    # ...and if the second attempt is challenged too, state says so (the workflow then stops)
+    assert doc["attempts"] == state["attempts"] == 2 and len(state["new"]) == 18
+    # ...and if it is challenged too, state says so
     state = {}
     doc, asked = with_fake_check({"jw-marriott-tokyo": bc.RobotCheck("HTTP 202")},
-                                 go_with(prev_doc(today, lambda i: "robot check"), retry_robot_check=True, state=state))
+                                 go_with(prev_doc(today, lambda i: "robot check", attempts=1), state=state))
     assert state["blocked"] is True and len(asked) == 2 and doc["results"][1]["status"] == "robot check"
 
-    # Evening attempt: nothing to do if today's file is clean (sold out is not a failure)
-    clean = prev_doc(today, lambda i: "sold out" if i == 0 else "ok")
-    doc, asked = with_fake_check({}, go_with(clean, evening=True))
-    assert doc is None and asked == []
-    # ...re-asks only robot-check / error options if today's file has them
+    # Nothing to ask if today's file is settled (sold out and not listed are answers): no new file
+    clean = prev_doc(today, lambda i: "sold out" if i == 0 else (bc.NOT_LISTED if i == 11 else "ok"))
+    state = {}
+    doc, asked = with_fake_check({}, go_with(clean, state=state))
+    assert doc is None and asked == [] and state["acted"] is False
+    # Robot check / error options are re-asked, priced ones kept
     doc, asked = with_fake_check({}, go_with(prev_doc(today, lambda i: "robot check" if i >= 19 else
-                                                      ("error: HTTP 500" if i == 4 else "ok")), evening=True))
+                                                      ("error: HTTP 500" if i == 4 else "ok"), attempts=1)))
     assert asked == [bc.HOTELS[4][1], bc.HOTELS[19][1], bc.HOTELS[20][1]] and len(doc["results"]) == 21
-    # ...and does a full run if there is no file for today
-    doc, asked = with_fake_check({}, go_with(prev_doc("2000-01-01", lambda i: "ok"), evening=True))
-    assert len(asked) == 21 and doc["date"] == today
+    assert doc["results"][5]["checked_at"] == "earlier" and doc["results"][4]["checked_at"] != "earlier"
 
-    # Same day: keep priced options, only ask about the unpriced ones
-    doc, asked = with_fake_check({}, go_with(prev_doc(today, lambda i: "ok" if i != 5 else "error: HTTP 500")))
-    assert asked == [bc.HOTELS[5][1]] and doc["results"][0]["checked_at"] == "earlier"
-    assert doc["results"][5]["checked_at"] != "earlier" and len(doc["results"]) == 21
-    # Yesterday's file: nothing is carried forward
-    doc, asked = with_fake_check({}, go_with(prev_doc("2000-01-01", lambda i: "ok")))
-    assert len(asked) == 21 and all(r["date"] == today and r["checked_at"] != "earlier" for r in doc["results"])
-    # A robot check earlier today: make no requests at all
-    doc, asked = with_fake_check({}, go_with(prev_doc(today, lambda i: "robot check" if i > 2 else "ok")))
+    # Yesterday's file: nothing is carried forward, a full run
+    doc, asked = with_fake_check({}, go_with(prev_doc("2000-01-01", lambda i: "ok", attempts=3)))
+    assert len(asked) == 21 and doc["attempts"] == 1
+    assert all(r["date"] == today and r["checked_at"] != "earlier" for r in doc["results"])
+
+    # Three attempts today: ask nothing more until tomorrow, unless forced
+    used_up = prev_doc(today, lambda i: "robot check", attempts=3)
+    doc, asked = with_fake_check({}, go_with(used_up))
     assert doc is None and asked == []
+    doc, asked = with_fake_check({}, go_with(used_up, force=True))
+    assert len(asked) == 21 and doc["attempts"] == 4
+
+
+def test_late_run_after_midnight():
+    # 11 and 14 Dec 2026: the evening run started after midnight, became the day's first attempt
+    # and hit a robot check; the old rule then refused every later run that day. Now a file from
+    # before attempts were counted (no "attempts") counts as one attempt and the next run retries.
+    today = bc.datetime.now(bc.LONDON).date().isoformat()
+    state = {}
+    doc, asked = with_fake_check({}, go_with(prev_doc(today, lambda i: "robot check"), state=state))
+    assert len(asked) == 21 and doc["attempts"] == 2 and state["blocked"] is False
+
+
+def test_unpriced_since_and_history():
+    today = bc.datetime.now(bc.LONDON).date().isoformat()
+    dusit = 11
+    # Yesterday's file (older format) already had Dusit Thani unlisted: 'since' carries over
+    yesterday = prev_doc("2026-11-18", lambda i: bc.NOT_LISTED if i == dusit else "ok")
+    doc, _ = with_fake_check({"dusit-thani-kyoto": dict(bc.EMPTY, status=bc.NOT_LISTED),
+                              "1-tokyo": dict(bc.EMPTY, status="sold out")}, go_with(yesterday))
+    assert doc["unpriced_since"] == {bc.HOTELS[dusit][0]: {"status": bc.NOT_LISTED, "since": "2026-11-18"},
+                                     bc.HOTELS[0][0]: {"status": "sold out", "since": today}}
+    # A different status starts a new 'since'
+    doc2, _ = with_fake_check({"dusit-thani-kyoto": dict(bc.EMPTY, status="sold out")}, go_with(doc | {"date": "x"}))
+    assert doc2["unpriced_since"] == {bc.HOTELS[dusit][0]: {"status": "sold out", "since": today}}
+    # History gets this run's priced rows only
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "h.jsonl")
+        n = bc.append_history(doc["results"], p)
+        lines = [json.loads(x) for x in open(p)]
+        assert n == len(lines) == 19 and all(r["status"] in bc.PRICED for r in lines)
 
 
 def test_hotels():

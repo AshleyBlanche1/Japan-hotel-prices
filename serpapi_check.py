@@ -2,8 +2,8 @@
 
 Official API, no scraping. Runs on GitHub Actions with the key stored as the repository
 secret SERPAPI_KEY (never written to any file). Checks all 21 hotel options together
-every third day (about 210 searches a month, inside SerpApi's free 250), and every time
-the workflow is started by hand from the Actions tab. Party: 2 adults + 1 child aged 10, prices in GBP.
+every third day (about 210 searches a month, inside SerpApi's free 250), at most once a day.
+SERPAPI_FORCE=true (the workflow's "serpapi" tick box) checks on any day. Party: 2 adults + 1 child aged 10, prices in GBP.
 
 Writes data/serpapi_latest.json (today's results) and appends priced rows to
 data/serpapi_prices.jsonl. Never estimates: a hotel with no price is saved with a status.
@@ -16,33 +16,13 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from hotels import OPTIONS, nights
+
 API = "https://serpapi.com/search.json"
 SITE = "Booking.com via Google Hotels"
 
-# option_id, search name, check-in, check-out, nights
-HOTELS = [
-    ("tokyo-1-1-hotel-tokyo", "1 Hotel Tokyo", "2027-08-08", "2027-08-12", 4),
-    ("tokyo-1-jw-marriott-hotel-tokyo", "JW Marriott Hotel Tokyo", "2027-08-08", "2027-08-12", 4),
-    ("tokyo-1-hotel-toranomon-hills", "Hotel Toranomon Hills Tokyo", "2027-08-08", "2027-08-12", 4),
-    ("tokyo-1-the-prince-sakura-tower-tokyo", "The Prince Sakura Tower Tokyo", "2027-08-08", "2027-08-12", 4),
-    ("tokyo-1-ana-intercontinental-tokyo", "ANA InterContinental Tokyo", "2027-08-08", "2027-08-12", 4),
-    ("tokyo-1-the-prince-park-tower-tokyo", "The Prince Park Tower Tokyo", "2027-08-08", "2027-08-12", 4),
-    ("tokyo-1-grand-prince-hotel-shin-takanawa", "Grand Prince Hotel Shin Takanawa Tokyo", "2027-08-08", "2027-08-12", 4),
-    ("osaka-the-osaka-station-hotel", "The Osaka Station Hotel Autograph Collection", "2027-08-12", "2027-08-17", 5),
-    ("osaka-the-gate-hotel-osaka-by-hulic", "The Gate Hotel Osaka by Hulic", "2027-08-12", "2027-08-17", 5),
-    ("osaka-rihga-royal-hotel-osaka", "RIHGA Royal Hotel Osaka", "2027-08-12", "2027-08-17", 5),
-    ("osaka-the-royal-park-hotel-iconic-osaka-midosuji", "The Royal Park Hotel Iconic Osaka Midosuji", "2027-08-12", "2027-08-17", 5),
-    ("kyoto-dusit-thani-kyoto", "Dusit Thani Kyoto", "2027-08-17", "2027-08-19", 2),
-    ("kyoto-hotel-the-celestine-kyoto-gion", "Hotel The Celestine Kyoto Gion", "2027-08-17", "2027-08-19", 2),
-    ("kyoto-the-thousand-kyoto", "The Thousand Kyoto", "2027-08-17", "2027-08-19", 2),
-    ("kyoto-hilton-kyoto", "Hilton Kyoto", "2027-08-17", "2027-08-19", 2),
-    ("tokyo-2-jw-marriott-hotel-tokyo", "JW Marriott Hotel Tokyo", "2027-08-19", "2027-08-21", 2),
-    ("tokyo-2-gajoen-tokyo", "Hotel Gajoen Tokyo", "2027-08-19", "2027-08-21", 2),
-    ("tokyo-2-the-prince-sakura-tower-tokyo", "The Prince Sakura Tower Tokyo", "2027-08-19", "2027-08-21", 2),
-    ("tokyo-2-grand-prince-hotel-takanawa", "Grand Prince Hotel Takanawa Tokyo", "2027-08-19", "2027-08-21", 2),
-    ("tokyo-2-intercontinental-tokyo-bay", "InterContinental Tokyo Bay", "2027-08-19", "2027-08-21", 2),
-    ("tokyo-2-grand-prince-hotel-shin-takanawa", "Grand Prince Hotel Shin Takanawa Tokyo", "2027-08-19", "2027-08-21", 2),
-]
+# option_id, search name, check-in, check-out, nights (from hotels.json)
+HOTELS = [(o["option_id"], o["google_name"], o["checkin"], o["checkout"], nights(o)) for o in OPTIONS]
 
 TOKENS_FILE = "data/serpapi_tokens.json"  # remembers each hotel's Google property id, saving searches
 
@@ -120,24 +100,26 @@ def main():
         raise SystemExit("SERPAPI_KEY secret is missing")
     today = datetime.now(ZoneInfo("Europe/London")).date()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    # All 21 hotels together. Scheduled runs check every third day (about 210 searches a
-    # month, inside the free 250); a run started by hand from the Actions tab always checks.
-    manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
-    if not manual and today.toordinal() % 3 != 0:
+    # All 21 hotels together, every third day (about 210 searches a month, inside the free 250).
+    # The workflow can start several times a day, so a day that already has results is skipped.
+    # SERPAPI_FORCE=true checks on any day (the workflow's "serpapi" tick box).
+    force = os.environ.get("SERPAPI_FORCE") == "true"
+    if not force and today.toordinal() % 3 != 0:
         print("Not a check day (every third day); nothing to do. Next check in", 3 - today.toordinal() % 3, "day(s).")
         return
     todays = HOTELS
-    if manual and os.path.exists("data/serpapi_latest.json"):
+    if os.path.exists("data/serpapi_latest.json"):
         prev = json.load(open("data/serpapi_latest.json"))
-        if prev.get("date") == today.isoformat() and sum(1 for r in prev.get("results", []) if r.get("price_gbp") is not None) >= len(HOTELS):
-            print("All hotels already checked today; skipping to save free searches.")
+        priced = sum(1 for r in prev.get("results", []) if r.get("price_gbp") is not None)
+        if prev.get("date") == today.isoformat() and (not force or priced >= len(HOTELS)):
+            print("Already checked today; skipping to save free searches.")
             return
     os.makedirs("data", exist_ok=True)
     tokens = json.load(open(TOKENS_FILE)) if os.path.exists(TOKENS_FILE) else {}
     results = []
-    for oid, name, ci, co, nights in todays:
+    for oid, name, ci, co, n_nights in todays:
         try:
-            res = check(key, name, ci, co, nights, tokens)
+            res = check(key, name, ci, co, n_nights, tokens)
         except Exception as e:  # error text never includes the key
             res = {"status": f"error: {type(e).__name__}: {str(e).replace(key, '***')[:120]}"}
         row = {"date": today.isoformat(), "option_id": oid, "site": SITE, "checked_at": now}

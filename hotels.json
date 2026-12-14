@@ -1,0 +1,152 @@
+{
+ "_note": "The one list of hotel options every check reads. Party: 2 adults + 1 child aged 10, 1 room, GBP. booking_slug is the name in the Booking.com hotel URL; google_name is what Google Hotels is searched for.",
+ "options": [
+  {
+   "option_id": "tokyo-1-1-hotel-tokyo",
+   "booking_slug": "1-tokyo",
+   "google_name": "1 Hotel Tokyo",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "tokyo-1-jw-marriott-hotel-tokyo",
+   "booking_slug": "jw-marriott-tokyo",
+   "google_name": "JW Marriott Hotel Tokyo",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "tokyo-1-hotel-toranomon-hills",
+   "booking_slug": "toranomon-hills-the-unbound-collection-by-hyatt",
+   "google_name": "Hotel Toranomon Hills Tokyo",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "tokyo-1-the-prince-sakura-tower-tokyo",
+   "booking_slug": "the-prince-sakura-tower-tokyo",
+   "google_name": "The Prince Sakura Tower Tokyo",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "tokyo-1-ana-intercontinental-tokyo",
+   "booking_slug": "ana-intercontinental-tokyo",
+   "google_name": "ANA InterContinental Tokyo",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "tokyo-1-the-prince-park-tower-tokyo",
+   "booking_slug": "the-prince-park-tower-tokyo",
+   "google_name": "The Prince Park Tower Tokyo",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "tokyo-1-grand-prince-hotel-shin-takanawa",
+   "booking_slug": "grand-prince-shin-takanawa",
+   "google_name": "Grand Prince Hotel Shin Takanawa Tokyo",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "osaka-the-osaka-station-hotel",
+   "booking_slug": "osaka-autograph-collection",
+   "google_name": "The Osaka Station Hotel Autograph Collection",
+   "checkin": "2027-08-12",
+   "checkout": "2027-08-17"
+  },
+  {
+   "option_id": "osaka-the-gate-hotel-osaka-by-hulic",
+   "booking_slug": "the-gate-osaka-by-hulic",
+   "google_name": "The Gate Hotel Osaka by Hulic",
+   "checkin": "2027-08-12",
+   "checkout": "2027-08-17"
+  },
+  {
+   "option_id": "osaka-rihga-royal-hotel-osaka",
+   "booking_slug": "rihga-royal-osaka",
+   "google_name": "RIHGA Royal Hotel Osaka",
+   "checkin": "2027-08-12",
+   "checkout": "2027-08-17"
+  },
+  {
+   "option_id": "osaka-the-royal-park-hotel-iconic-osaka-midosuji",
+   "booking_slug": "the-royal-park-hotel-iconic-osaka-midosuji",
+   "google_name": "The Royal Park Hotel Iconic Osaka Midosuji",
+   "checkin": "2027-08-12",
+   "checkout": "2027-08-17"
+  },
+  {
+   "option_id": "kyoto-dusit-thani-kyoto",
+   "booking_slug": "dusit-thani-kyoto",
+   "google_name": "Dusit Thani Kyoto",
+   "checkin": "2027-08-17",
+   "checkout": "2027-08-19"
+  },
+  {
+   "option_id": "kyoto-hotel-the-celestine-kyoto-gion",
+   "booking_slug": "the-celestine-kyoto-gion",
+   "google_name": "Hotel The Celestine Kyoto Gion",
+   "checkin": "2027-08-17",
+   "checkout": "2027-08-19"
+  },
+  {
+   "option_id": "kyoto-the-thousand-kyoto",
+   "booking_slug": "the-thousand-kyoto",
+   "google_name": "The Thousand Kyoto",
+   "checkin": "2027-08-17",
+   "checkout": "2027-08-19"
+  },
+  {
+   "option_id": "kyoto-hilton-kyoto",
+   "booking_slug": "hilton-kyoto",
+   "google_name": "Hilton Kyoto",
+   "checkin": "2027-08-17",
+   "checkout": "2027-08-19"
+  },
+  {
+   "option_id": "tokyo-2-jw-marriott-hotel-tokyo",
+   "booking_slug": "jw-marriott-tokyo",
+   "google_name": "JW Marriott Hotel Tokyo",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21"
+  },
+  {
+   "option_id": "tokyo-2-gajoen-tokyo",
+   "booking_slug": "gajoen-tokyo",
+   "google_name": "Hotel Gajoen Tokyo",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21"
+  },
+  {
+   "option_id": "tokyo-2-the-prince-sakura-tower-tokyo",
+   "booking_slug": "the-prince-sakura-tower-tokyo",
+   "google_name": "The Prince Sakura Tower Tokyo",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21"
+  },
+  {
+   "option_id": "tokyo-2-grand-prince-hotel-takanawa",
+   "booking_slug": "grand-prince-takanawa",
+   "google_name": "Grand Prince Hotel Takanawa Tokyo",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21"
+  },
+  {
+   "option_id": "tokyo-2-intercontinental-tokyo-bay",
+   "booking_slug": "intercontinental-tokyo-bay",
+   "google_name": "InterContinental Tokyo Bay",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21"
+  },
+  {
+   "option_id": "tokyo-2-grand-prince-hotel-shin-takanawa",
+   "booking_slug": "grand-prince-shin-takanawa",
+   "google_name": "Grand Prince Hotel Shin Takanawa Tokyo",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21"
+  }
+ ]
+}

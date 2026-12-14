@@ -5,9 +5,11 @@ docs/booking-endpoints.md). It is a plain HTTPS request with an honest User-Agen
 cookies (none are sent or kept, even within a run), no login, no challenge solving, no
 proxies, no browser impersonation. If Booking.com answers with a challenge, the hotel and
 every remaining one is recorded as "robot check", no further requests are made, and the
-file is still written so the failure is visible. The daily workflow then makes one second
-attempt five minutes later (--retry-robot-check), and one evening attempt (--evening) only if
-the day still has no clean result. At most three attempts a day; then it stops until tomorrow.
+file is still written so the failure is visible.
+
+Every run asks only about what today (UK date) still needs, so it does not matter which
+trigger started it or how late GitHub started it. At most three attempts a day (the daily
+workflow's own five-minute retry counts as one); --force ignores the limit.
 
 Party: 2 adults + 1 child aged 10, 1 room, prices in GBP for the whole stay.
 
@@ -15,7 +17,9 @@ Usage
   python booking_check.py                   all 21 options, print results
   python booking_check.py --hotels 3        three test options only (Tokyo, Osaka, Kyoto)
   python booking_check.py --diagnose        also print the first 500 characters of every response
-  python booking_check.py --write           write data/booking_latest.json (all 21 options only)
+  python booking_check.py --write           write data/booking_latest.json and add priced rows to
+                                            data/booking_prices.jsonl (all 21 options only)
+  python booking_check.py --write --force   ask even if today's three attempts are used up
   python booking_check.py --out FILE        write results to FILE instead (any subset; for tests)
 
 Every request is logged on one line: HTTP status, server/via/x-amzn-waf-action headers,
@@ -36,40 +40,21 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from hotels import OPTIONS
+
 URL = "https://www.booking.com/dml/graphql?lang=en-gb&selected_currency=GBP"
 SITE = "Booking.com"
 SOURCE = "Booking.com check via {where} (2 adults, 1 child aged 10)"
 USER_AGENT = "Japan-hotel-prices/1.0 (personal price tracker, 21 hotels once a day; +https://github.com/AshleyBlanche1/Japan-hotel-prices)"
 IDS_FILE = "data/booking_hotel_ids.json"  # slug -> Booking.com hotel id (never changes, saves lookups)
 LATEST = "data/booking_latest.json"
+HISTORY = "data/booking_prices.jsonl"  # every priced row ever checked, one JSON object per line
 PARTY = {"nbAdults": 2, "nbChildren": 1, "childrenAges": [10], "nbRooms": 1}
 PAUSE = (5, 10)  # seconds between requests
 LONDON, TOKYO = ZoneInfo("Europe/London"), ZoneInfo("Asia/Tokyo")
 
-# option_id, Booking.com slug, check-in, check-out
-HOTELS = [
-    ("tokyo-1-1-hotel-tokyo", "1-tokyo", "2027-08-08", "2027-08-12"),
-    ("tokyo-1-jw-marriott-hotel-tokyo", "jw-marriott-tokyo", "2027-08-08", "2027-08-12"),
-    ("tokyo-1-hotel-toranomon-hills", "toranomon-hills-the-unbound-collection-by-hyatt", "2027-08-08", "2027-08-12"),
-    ("tokyo-1-the-prince-sakura-tower-tokyo", "the-prince-sakura-tower-tokyo", "2027-08-08", "2027-08-12"),
-    ("tokyo-1-ana-intercontinental-tokyo", "ana-intercontinental-tokyo", "2027-08-08", "2027-08-12"),
-    ("tokyo-1-the-prince-park-tower-tokyo", "the-prince-park-tower-tokyo", "2027-08-08", "2027-08-12"),
-    ("tokyo-1-grand-prince-hotel-shin-takanawa", "grand-prince-shin-takanawa", "2027-08-08", "2027-08-12"),
-    ("osaka-the-osaka-station-hotel", "osaka-autograph-collection", "2027-08-12", "2027-08-17"),
-    ("osaka-the-gate-hotel-osaka-by-hulic", "the-gate-osaka-by-hulic", "2027-08-12", "2027-08-17"),
-    ("osaka-rihga-royal-hotel-osaka", "rihga-royal-osaka", "2027-08-12", "2027-08-17"),
-    ("osaka-the-royal-park-hotel-iconic-osaka-midosuji", "the-royal-park-hotel-iconic-osaka-midosuji", "2027-08-12", "2027-08-17"),
-    ("kyoto-dusit-thani-kyoto", "dusit-thani-kyoto", "2027-08-17", "2027-08-19"),
-    ("kyoto-hotel-the-celestine-kyoto-gion", "the-celestine-kyoto-gion", "2027-08-17", "2027-08-19"),
-    ("kyoto-the-thousand-kyoto", "the-thousand-kyoto", "2027-08-17", "2027-08-19"),
-    ("kyoto-hilton-kyoto", "hilton-kyoto", "2027-08-17", "2027-08-19"),
-    ("tokyo-2-jw-marriott-hotel-tokyo", "jw-marriott-tokyo", "2027-08-19", "2027-08-21"),
-    ("tokyo-2-gajoen-tokyo", "gajoen-tokyo", "2027-08-19", "2027-08-21"),
-    ("tokyo-2-the-prince-sakura-tower-tokyo", "the-prince-sakura-tower-tokyo", "2027-08-19", "2027-08-21"),
-    ("tokyo-2-grand-prince-hotel-takanawa", "grand-prince-takanawa", "2027-08-19", "2027-08-21"),
-    ("tokyo-2-intercontinental-tokyo-bay", "intercontinental-tokyo-bay", "2027-08-19", "2027-08-21"),
-    ("tokyo-2-grand-prince-hotel-shin-takanawa", "grand-prince-shin-takanawa", "2027-08-19", "2027-08-21"),
-]
+# option_id, Booking.com slug, check-in, check-out (from hotels.json)
+HOTELS = [(o["option_id"], o["booking_slug"], o["checkin"], o["checkout"]) for o in OPTIONS]
 TEST_HOTELS = [HOTELS[1], HOTELS[7], HOTELS[14]]  # one each in Tokyo, Osaka, Kyoto
 
 ID_QUERY = """query HotelId($input: RoomTableQueryInput!) {
@@ -94,6 +79,11 @@ FREE_CANCELLATION = {"selectedFilters": "fc=2"}  # the website's "Free cancellat
 
 CHALLENGE_MARKERS = ("AwsWafIntegration", "challenge.js", "captcha", "challenge-platform", "px-captcha")
 PRICED = ("ok", "non-refundable only")
+# Booking's search for the hotel did not list it (Dusit Thani Kyoto, 18 Nov - 2 Dec 2026). Asking
+# again the same day does not help and the hotel page itself is behind a challenge (see
+# docs/booking-endpoints.md), so this is a warning, not an error, and is not re-asked that day.
+NOT_LISTED = "not listed in search results"
+MAX_ATTEMPTS = 3  # Booking.com attempts per day (UK date); --force ignores it
 
 
 class RobotCheck(Exception):
@@ -201,7 +191,7 @@ def offer(data, hid):
     results = (((data.get("data") or {}).get("searchQueries") or {}).get("search") or {}).get("results") or []
     me = next((x for x in results if (x.get("basicPropertyData") or {}).get("id") == hid), None)
     if me is None:
-        return None, "error: hotel not in search results"
+        return None, NOT_LISTED
     if (me.get("soldOutInfo") or {}).get("isSoldOut"):
         return None, "sold out"
     pdi = me.get("priceDisplayInfoIrene") or {}
@@ -293,33 +283,41 @@ def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def run(hotels, out_path, diagnose=False, retry_robot_check=False, state=None, evening=False):
-    """Check the hotels, merge with today's file at out_path (if any) and return the document.
-    retry_robot_check: re-ask about options left as "robot check" earlier today (the daily
-    workflow's single second attempt). evening: the daily workflow's evening attempt, which does
-    nothing if today's file already has no robot check or error, otherwise re-asks the unpriced
-    options (or does a full run if there is no file for today). state, if given, gets
-    state["blocked"] = True when this run itself was challenged."""
+def needs_asking(r):
+    """True if this option has no settled answer for today: never asked, robot check or error."""
+    return r is None or r.get("status") == "robot check" or str(r.get("status", "")).startswith("error")
+
+
+def run(hotels, out_path, diagnose=False, state=None, force=False):
+    """Check whatever today still needs, merge with today's file at out_path (if any) and return
+    the document, or None if nothing was asked.
+
+    Every run works the same way, whatever started it and whenever GitHub got round to it:
+    options already priced (or settled: sold out, non-refundable only, not listed) today are
+    kept, and only the rest are asked about. If today has nothing left to ask, or today's
+    MAX_ATTEMPTS attempts are used up, it asks nothing (force ignores the limit).
+
+    state, if given, gets: acted (asked Booking.com), blocked (this run was challenged),
+    attempts (today's attempts so far) and new (rows checked by this run)."""
     on_github = os.environ.get("GITHUB_ACTIONS") == "true"
     runner, where = ("github-actions", "GitHub") if on_github else ("mac", "Mac")
     today = datetime.now(LONDON).date().isoformat()
     state = state if state is not None else {}
-    state["blocked"] = False
+    state.update(acted=False, blocked=False, attempts=0, new=[])
 
-    previous = {}
-    if out_path and os.path.exists(out_path):
-        prev = json.load(open(out_path))
-        if prev.get("date") == today:  # never carry yesterday's prices into a file dated today
-            previous = {r["option_id"]: r for r in prev.get("results", [])}
-    if evening:
-        failed = [r for r in previous.values()
-                  if r.get("status") == "robot check" or str(r.get("status", "")).startswith("error")]
-        if previous and not failed:
-            print("Today's check already succeeded; evening attempt not needed.")
-            return None
-        retry_robot_check = True
-    if any(r.get("status") == "robot check" for r in previous.values()) and not retry_robot_check:
-        print("Booking.com showed a robot check earlier today; not asking again until tomorrow.")
+    prev = json.load(open(out_path)) if out_path and os.path.exists(out_path) else {}
+    previous, attempts = {}, 0
+    if prev.get("date") == today:  # never carry yesterday's prices into a file dated today
+        previous = {r["option_id"]: r for r in prev.get("results", [])}
+        # files written before attempts were counted: a robot check means one attempt is used
+        attempts = prev.get("attempts", 1 if previous else 0)
+    state["attempts"] = attempts
+    todo = [h for h in hotels if needs_asking(previous.get(h[0]))]
+    if not todo:
+        print("Today's check is already complete; nothing to ask.")
+        return None
+    if attempts >= MAX_ATTEMPTS and not force:
+        print(f"Already made {attempts} attempts today; not asking Booking.com again until tomorrow.")
         return None
 
     ids = json.load(open(IDS_FILE)) if os.path.exists(IDS_FILE) else {}
@@ -327,8 +325,8 @@ def run(hotels, out_path, diagnose=False, retry_robot_check=False, state=None, e
     results, blocked = [], False
     for oid, slug, ci, co in hotels:
         kept = previous.get(oid)
-        if kept and kept.get("status") in PRICED:
-            print(f"{oid}: already priced today ({kept['checked_at']}), kept")
+        if not needs_asking(kept):
+            print(f"{oid}: already answered today ({kept['status']}, {kept['checked_at']}), kept")
             results.append(kept)
             continue
         print(f"{oid} ({slug}, {ci} to {co})")
@@ -345,26 +343,55 @@ def run(hotels, out_path, diagnose=False, retry_robot_check=False, state=None, e
                 fields = dict(EMPTY, status=f"error: {type(e).__name__}: {str(e)[:100]}")
         r = row(today, oid, utc_now(), fields, where)
         results.append(r)
+        state["new"].append(r)
         print(f"  -> {r['status']}  price_gbp={r['price_gbp']}  price_any_gbp={r['price_any_gbp']}  "
               f"room={r['room']!r}  taxes_included={r['taxes_included']}  fc_until={r['free_cancellation_until']}")
 
-    state["blocked"] = blocked
+    attempts += 1
+    state.update(acted=True, blocked=blocked, attempts=attempts)
     json.dump(ids, open(IDS_FILE, "w"), indent=1, sort_keys=True)
     priced = sum(1 for r in results if r["status"] in PRICED)
-    print(f"{priced} of {len(results)} priced; {client.calls} requests; runner={runner}")
-    return {"date": today, "checked_at": utc_now(), "runner": runner, "results": results}
+    print(f"{priced} of {len(results)} priced; {client.calls} requests; attempt {attempts} today; runner={runner}")
+    return {"date": today, "checked_at": utc_now(), "runner": runner, "attempts": attempts,
+            "unpriced_since": unpriced_since(results, prev, today), "results": results}
+
+
+def unpriced_since(results, prev, today):
+    """option_id -> {status, since} for each option with no price and a status other than robot
+    check, carrying 'since' over from the previous file while the status stays the same. The daily
+    report alerts only on the first day of a status, so a standing problem sends one notice."""
+    before = prev.get("unpriced_since")
+    if before is None:  # older files: work it out from their rows
+        before = {r["option_id"]: {"status": r["status"], "since": r.get("date") or prev.get("date")}
+                  for r in prev.get("results", []) if r.get("status") not in PRICED + ("robot check",)}
+    out = {}
+    for r in results:
+        if r["status"] in PRICED or r["status"] == "robot check":
+            continue
+        b = before.get(r["option_id"])
+        out[r["option_id"]] = {"status": r["status"],
+                               "since": b["since"] if b and b.get("status") == r["status"] else today}
+    return out
+
+
+def append_history(rows, path=HISTORY):
+    """Add this run's priced rows to the price history (one JSON object per line)."""
+    priced = [r for r in rows if r["status"] in PRICED]
+    if priced:
+        with open(path, "a") as f:
+            for r in priced:
+                f.write(json.dumps(r) + "\n")
+    return len(priced)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--hotels", type=int, choices=[1, 2, 3], help="check only this many test options")
     ap.add_argument("--diagnose", action="store_true")
-    ap.add_argument("--write", action="store_true", help=f"write {LATEST} (all 21 options)")
+    ap.add_argument("--write", action="store_true", help=f"write {LATEST} and add to {HISTORY} (all 21 options)")
     ap.add_argument("--out", help="write results to this file instead")
-    ap.add_argument("--retry-robot-check", action="store_true",
-                    help="re-ask about options left as 'robot check' earlier today (one second attempt)")
-    ap.add_argument("--evening", action="store_true",
-                    help="evening attempt: only acts if today's file is missing or has a robot check or error")
+    ap.add_argument("--force", action="store_true",
+                    help=f"ask even if today's {MAX_ATTEMPTS} attempts are used up")
     a = ap.parse_args(argv)
     if a.write and a.hotels:
         ap.error(f"--write produces {LATEST}, which must hold all 21 options; use --out for a subset")
@@ -372,16 +399,20 @@ def main(argv=None):
     hotels = TEST_HOTELS[: a.hotels] if a.hotels else HOTELS
     out_path = a.out or (LATEST if a.write else None)
     state = {}
-    doc = run(hotels, out_path, a.diagnose, a.retry_robot_check, state, a.evening)
-    if os.environ.get("GITHUB_OUTPUT"):  # tells the workflow whether this run was challenged
+    doc = run(hotels, out_path, a.diagnose, state, a.force)
+    if os.environ.get("GITHUB_OUTPUT"):  # tells the workflow what happened
+        can_retry = state["blocked"] and state["attempts"] < MAX_ATTEMPTS
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-            f.write(f"blocked={'true' if state.get('blocked') else 'false'}\n")
+            f.write(f"acted={str(state['acted']).lower()}\nblocked={str(state['blocked']).lower()}\n"
+                    f"can_retry={str(can_retry).lower()}\nattempts={state['attempts']}\n")
     if doc is not None and out_path:
         os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
         with open(out_path, "w") as f:
             json.dump(doc, f, indent=1)
             f.write("\n")
         print(f"wrote {out_path}")
+        if a.write:
+            print(f"added {append_history(state['new'])} priced rows to {HISTORY}")
     return 0
 
 

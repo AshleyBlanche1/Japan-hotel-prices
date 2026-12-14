@@ -104,3 +104,27 @@ for scheduled workflows.
 
 After that, nothing more is asked until the next day. Each run ends with one pass/fail result
 (the `report` job), so each run sends one notification.
+
+## 14 Dec 2026: one workflow, started on demand
+
+After a month of runs (13 Nov – 14 Dec):
+
+- **GitHub started the scheduled runs hours late.** 05:30 UTC runs committed between 13:30 and
+  21:00 UTC, so the 07:00 UK read nearly always got the previous day's prices. Now
+  `run_daily.sh` starts the run by hand just before the read; the schedules stay as a fallback.
+- **Evening runs that started after midnight lost whole days.** A 17:30 run that GitHub started
+  after midnight became the next day's first attempt. On 11 and 14 Dec it hit a robot check,
+  and the old "not asking again until tomorrow" rule then blocked every later run that day,
+  including the five-minute retry. Now every run does whatever today still needs, whatever
+  started it, up to three attempts a day (a counter in the file); `force` ignores the limit.
+- **Bright Data never returned a price** in 42 daily runs (no offers found, or 45 s timeouts).
+  Removed.
+- **Dusit Thani Kyoto was missing from Booking's search for 15 days** (18 Nov – 2 Dec). Each day
+  that failed the run and sent a notice. The status is now `not listed in search results`, a
+  warning. Errors only fail the run on their first day (`unpriced_since` in the file).
+- Booking.com prices now also go to `data/booking_prices.jsonl` (backfilled from git history);
+  runs that asked nothing no longer commit; `daily.yml` and `booking-daily.yml` merged into
+  `daily-prices.yml`; the unused HTML scraper removed; one `hotels.json` for both checks.
+
+Robot checks so far: on the first attempt on 4 of 32 days (15 Nov, 4 Dec, 11 Dec, 14 Dec).
+15 Nov and 4 Dec recovered the same day; 11 and 14 Dec were the after-midnight case above.
