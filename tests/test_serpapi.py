@@ -21,19 +21,24 @@ def test_matching_and_rotation():
     assert [len(g) for g in groups] == [7, 7, 7]
 
 def test_plan():
-    check_day = date(2026, 12, 15)
-    while check_day.toordinal() % sc.CHECK_EVERY:
-        check_day += timedelta(days=1)
+    check_day = date(2026, 12, 16)
     other_day = check_day + timedelta(days=1)
     t = other_day.isoformat()
+    seen = lambda d: {"date": d.isoformat(), "results": [{"price_gbp": 1}] * 21}
+    four_ago, one_ago = seen(check_day - timedelta(days=4)), seen(other_day - timedelta(days=1))
     blocked = {"date": t, "attempts": 3, "results": [{"status": "robot check"}] * 21}
     priced = lambda d, n: {"date": d.isoformat(), "results": [{"price_gbp": 1 if i < n else None} for i in range(21)]}
-    assert sc.plan(check_day, False, {}, {}).startswith("routine")
-    assert sc.plan(other_day, False, {}, {}) is None                      # not a check day
-    assert sc.plan(other_day, False, {}, blocked).startswith("rescue")    # blocked on all 3 attempts
-    assert sc.plan(other_day, False, {}, blocked | {"attempts": 2}) is None   # attempts left: wait
-    assert sc.plan(other_day, False, {}, blocked | {"date": "2000-01-01"}) is None
-    assert sc.plan(other_day, False, {}, {"date": t, "attempts": 3, "results": [{"status": "ok"}] * 21}) is None
+    assert sc.plan(check_day, False, {}, {}).startswith("routine")              # never checked
+    assert sc.plan(check_day, False, four_ago, {}).startswith("routine")        # 4 days since the last
+    assert sc.plan(other_day, False, one_ago, {}) is None                       # checked yesterday
+    assert sc.plan(other_day, False, one_ago, blocked).startswith("rescue")     # blocked on all 3 attempts
+    assert sc.plan(other_day, False, one_ago, blocked | {"attempts": 2}) is None   # attempts left: wait
+    assert sc.plan(other_day, False, one_ago, blocked | {"date": "2000-01-01"}) is None
+    assert sc.plan(other_day, False, one_ago, {"date": t, "attempts": 3, "results": [{"status": "ok"}] * 21}) is None
+    # The day after a rescue is never a routine day, so the 07:00 task saves the rescue first
+    rescue_day = seen(check_day + timedelta(days=2))
+    assert sc.plan(check_day + timedelta(days=3), False, rescue_day, {}) is None
+    assert sc.plan(check_day + timedelta(days=6), False, rescue_day, {}).startswith("routine")
     assert sc.plan(other_day, False, priced(other_day, 21), blocked) is None   # at most once a day
     assert sc.plan(other_day, False, priced(other_day, 3), blocked) is None
     assert sc.plan(other_day, True, priced(other_day, 3), {}) == "forced"     # forced: incomplete day only

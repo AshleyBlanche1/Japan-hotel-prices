@@ -2,7 +2,7 @@ name: Daily hotel prices
 
 # One run for both price sources, one commit to main:
 #   - Booking.com, every day (booking_check.py), all 21 options
-#   - Google Hotels via SerpApi (serpapi_check.py): every fourth day, plus a rescue on any day
+#   - Google Hotels via SerpApi (serpapi_check.py): four days after the last check, plus a rescue on any day
 #     Booking.com showed a robot check on all three attempts (inside the free 250 searches a month)
 #
 # How it is started: run_daily.sh starts it by hand ("workflow_dispatch") just before the 07:00 UK
@@ -66,7 +66,7 @@ jobs:
         run: |
           if [ "$FORCE" = "true" ]; then python -u booking_check.py --write --force
           else python -u booking_check.py --write; fi
-      - name: Google Hotels prices (SerpApi, every fourth day or rescue)
+      - name: Google Hotels prices (SerpApi, 4 days after the last check, or rescue)
         if: ${{ !cancelled() && steps.prices.outcome != 'skipped' }}   # after Booking.com, even if it failed
         continue-on-error: true
         env:
