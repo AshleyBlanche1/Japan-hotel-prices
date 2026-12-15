@@ -8,9 +8,14 @@ every remaining one is recorded as "robot check", no further requests are made, 
 file is still written so the failure is visible.
 
 Every run asks only about what today (UK date) still needs, so it does not matter which
-trigger started it or how late GitHub started it. At most three attempts a day, at least
-three hours apart: robot checks come in spells, so a retry minutes later usually meets the same
-one. --force ignores both limits. If all three are blocked, serpapi_check.py fills the day in.
+trigger started it or how late GitHub started it. At most five attempts a day, at least three
+hours apart, so they spread across the day: robot checks come in spells, and a retry minutes later
+usually meets the same one. --force ignores both limits. If every attempt is blocked,
+serpapi_check.py fills the day in. Requests are 10-20 s apart, so a run is light.
+
+Every attempt also adds one line to data/booking_requests.jsonl (time, outcome, which request was
+challenged, HTTP status, AWS WAF action and CloudFront location), so the retry timing can be
+tuned from evidence: python booking_check.py --block-report.
 
 Party: 2 adults + 1 child aged 10, 1 room, prices in GBP for the whole stay.
 
@@ -20,8 +25,9 @@ Usage
   python booking_check.py --diagnose        also print the first 500 characters of every response
   python booking_check.py --write           write data/booking_latest.json and add priced rows to
                                             data/booking_prices.jsonl (all 21 options only)
-  python booking_check.py --write --force   ask even if today's three attempts are used up, or
+  python booking_check.py --write --force   ask even if today's five attempts are used up, or
                                             the last attempt was under three hours ago
+  python booking_check.py --block-report    robot checks by hour (UTC) and CloudFront location
   python booking_check.py --out FILE        write results to FILE instead (any subset; for tests)
 
 Every request is logged on one line: HTTP status, server/via/x-amzn-waf-action headers,
@@ -51,8 +57,9 @@ USER_AGENT = "Japan-hotel-prices/1.0 (personal price tracker, 21 hotels once a d
 IDS_FILE = "data/booking_hotel_ids.json"  # slug -> Booking.com hotel id (never changes, saves lookups)
 LATEST = "data/booking_latest.json"
 HISTORY = "data/booking_prices.jsonl"  # every priced row ever checked, one JSON object per line
+ATTEMPT_LOG = "data/booking_requests.jsonl"  # one line per attempt: outcome and where a challenge came from
 PARTY = {"nbAdults": 2, "nbChildren": 1, "childrenAges": [10], "nbRooms": 1}
-PAUSE = (5, 10)  # seconds between requests
+PAUSE = (10, 20)  # seconds between requests: light on Booking.com, about 5-7 minutes a run
 LONDON, TOKYO = ZoneInfo("Europe/London"), ZoneInfo("Asia/Tokyo")
 
 # option_id, Booking.com slug, check-in, check-out (from hotels.json)
@@ -86,7 +93,7 @@ PRICED = ("ok", "non-refundable only")
 # docs/booking-endpoints.md), so it is not re-asked that day. The daily report e-mails once, on the
 # first day (unpriced_since), then shows it as a warning while it lasts.
 NOT_LISTED = "not listed in search results"
-MAX_ATTEMPTS = 3  # Booking.com attempts per day (UK date); --force ignores it
+MAX_ATTEMPTS = 5  # Booking.com attempts per day (UK date); --force ignores it
 MIN_GAP = timedelta(hours=3)  # between attempts on the same day; --force ignores it
 
 
@@ -101,6 +108,7 @@ class Client:
         self.s.headers.update({"User-Agent": USER_AGENT, "Content-Type": "application/json", "Accept": "application/json"})
         self.diagnose = diagnose
         self.calls = 0
+        self.last = {}  # HTTP status and edge headers of the latest response, for the attempt log
 
     def _send(self, body, label):
         if self.calls:
@@ -113,6 +121,7 @@ class Client:
             print(f"  [{label}] request {self.calls}: {type(e).__name__}: {str(e)[:150]}")
             raise
         log_response(label, r, self.calls, self.diagnose)
+        self.last = {"http": r.status_code, "waf": r.headers.get("x-amzn-waf-action"), "pop": r.headers.get("x-amz-cf-pop")}
         return r
 
     def post(self, op, query, variables, label=None):
@@ -340,7 +349,7 @@ def run(hotels, out_path, diagnose=False, state=None, force=False):
 
     ids = json.load(open(IDS_FILE)) if os.path.exists(IDS_FILE) else {}
     client = Client(diagnose=diagnose)
-    results, blocked = [], False
+    results, blocked, blocked_at = [], False, None
     for oid, slug, ci, co in hotels:
         kept = previous.get(oid)
         if not needs_asking(kept):
@@ -354,7 +363,7 @@ def run(hotels, out_path, diagnose=False, state=None, force=False):
             try:
                 fields = check(client, slug, ci, co, ids)
             except RobotCheck as e:
-                blocked = True
+                blocked, blocked_at = True, dict(getattr(client, "last", {}), request=getattr(client, "calls", None))
                 print(f"  robot check: {e}")
                 fields = dict(EMPTY, status="robot check")
             except Exception as e:
@@ -370,7 +379,12 @@ def run(hotels, out_path, diagnose=False, state=None, force=False):
     json.dump(ids, open(IDS_FILE, "w"), indent=1, sort_keys=True)
     priced = sum(1 for r in results if r["status"] in PRICED)
     print(f"{priced} of {len(results)} priced; {client.calls} requests; attempt {attempts} today; runner={runner}")
-    return {"date": today, "checked_at": utc_now(), "runner": runner, "attempts": attempts,
+    state["log"] = {"date": today, "at": utc_now(), "runner": runner, "attempt": attempts,
+                    "outcome": "blocked" if blocked else "ok", "asked": len(todo),
+                    "priced": sum(1 for r in state["new"] if r["status"] in PRICED),
+                    "requests": getattr(client, "calls", None), "blocked_at": blocked_at,
+                    "pop": (blocked_at or getattr(client, "last", {})).get("pop")}
+    return {"date": today, "checked_at": utc_now(), "runner": runner, "attempts": attempts, "max_attempts": MAX_ATTEMPTS,
             "unpriced_since": unpriced_since(results, prev, today), "results": results}
 
 
@@ -392,6 +406,27 @@ def unpriced_since(results, prev, today):
     return out
 
 
+def append_attempt(entry, path=ATTEMPT_LOG):
+    """Add one attempt's outcome to the attempt log."""
+    with open(path, "a") as f:
+        f.write(json.dumps(entry) + "\n")
+
+
+def block_report(path=ATTEMPT_LOG):
+    """Print how often attempts were blocked, by hour (UTC) and by CloudFront location."""
+    rows = [json.loads(x) for x in open(path)] if os.path.exists(path) else []
+    if not rows:
+        print("No attempts logged yet."); return
+    for title, key in (("hour (UTC)", lambda e: e["at"][11:13]), ("CloudFront location", lambda e: (e.get("pop") or "?")[:5])):
+        groups = {}
+        for e in rows:
+            groups.setdefault(key(e), []).append(e["outcome"] == "blocked")
+        print(f"\nBy {title}:")
+        for k in sorted(groups):
+            g = groups[k]
+            print(f"  {k:8} {len(g):3} attempts, {sum(g):3} blocked ({100 * sum(g) // len(g)}%)")
+
+
 def append_history(rows, path=HISTORY):
     """Add this run's priced rows to the price history (one JSON object per line)."""
     priced = [r for r in rows if r["status"] in PRICED]
@@ -410,7 +445,11 @@ def main(argv=None):
     ap.add_argument("--out", help="write results to this file instead")
     ap.add_argument("--force", action="store_true",
                     help=f"ask even if today's {MAX_ATTEMPTS} attempts are used up or the last was under 3 hours ago")
+    ap.add_argument("--block-report", action="store_true", help=f"summarise {ATTEMPT_LOG} and exit")
     a = ap.parse_args(argv)
+    if a.block_report:
+        block_report()
+        return 0
     if a.write and a.hotels:
         ap.error(f"--write produces {LATEST}, which must hold all 21 options; use --out for a subset")
 
@@ -430,6 +469,7 @@ def main(argv=None):
         print(f"wrote {out_path}")
         if a.write:
             print(f"added {append_history(state['new'])} priced rows to {HISTORY}")
+            append_attempt(state["log"])
     return 0
 
 

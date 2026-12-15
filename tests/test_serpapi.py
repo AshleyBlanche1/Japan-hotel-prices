@@ -26,15 +26,16 @@ def test_plan():
     t = other_day.isoformat()
     seen = lambda d: {"date": d.isoformat(), "results": [{"price_gbp": 1}] * 21}
     four_ago, one_ago = seen(check_day - timedelta(days=4)), seen(other_day - timedelta(days=1))
-    blocked = {"date": t, "attempts": 3, "results": [{"status": "robot check"}] * 21}
+    from booking_check import MAX_ATTEMPTS
+    blocked = {"date": t, "attempts": MAX_ATTEMPTS, "results": [{"status": "robot check"}] * 21}
     priced = lambda d, n: {"date": d.isoformat(), "results": [{"price_gbp": 1 if i < n else None} for i in range(21)]}
     assert sc.plan(check_day, False, {}, {}).startswith("routine")              # never checked
     assert sc.plan(check_day, False, four_ago, {}).startswith("routine")        # 4 days since the last
     assert sc.plan(other_day, False, one_ago, {}) is None                       # checked yesterday
     assert sc.plan(other_day, False, one_ago, blocked).startswith("rescue")     # blocked on all 3 attempts
-    assert sc.plan(other_day, False, one_ago, blocked | {"attempts": 2}) is None   # attempts left: wait
+    assert sc.plan(other_day, False, one_ago, blocked | {"attempts": MAX_ATTEMPTS - 1}) is None   # attempts left: wait
     assert sc.plan(other_day, False, one_ago, blocked | {"date": "2000-01-01"}) is None
-    assert sc.plan(other_day, False, one_ago, {"date": t, "attempts": 3, "results": [{"status": "ok"}] * 21}) is None
+    assert sc.plan(other_day, False, one_ago, {"date": t, "attempts": MAX_ATTEMPTS, "results": [{"status": "ok"}] * 21}) is None
     # The day after a rescue is never a routine day, so the 07:00 task saves the rescue first
     rescue_day = seen(check_day + timedelta(days=2))
     assert sc.plan(check_day + timedelta(days=3), False, rescue_day, {}) is None
