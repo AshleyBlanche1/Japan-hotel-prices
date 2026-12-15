@@ -65,7 +65,7 @@ latest() {
 }
 
 before=$(latest)
-gh workflow run "$WORKFLOW" -R "$REPO" --ref main "$@"
+gh workflow run "$WORKFLOW" -R "$REPO" --ref main -f source=mac "$@"
 run_id=$before
 for _ in $(seq 30); do  # the new run takes a few seconds to appear
   sleep 2

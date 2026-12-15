@@ -23,5 +23,43 @@ Daily hotel prices for the Japan 2027 trip: 21 hotel options (Tokyo, Osaka, Kyot
 | `data/booking_requests.jsonl` | One line per Booking.com attempt: outcome and where any robot check came from. `python booking_check.py --block-report` summarises it by hour and location |
 | `data/serpapi_latest.json`, `data/serpapi_prices.jsonl` | The same for Google Hotels; `reason` says why it ran (routine, rescue or forced) |
 
+## Start on time from a Claude cloud task
+
+GitHub starts scheduled runs hours late, and can skip them. A Claude cloud scheduled task at
+06:25 UK starts the run instead, so the 07:00 read gets today's prices. It needs a GitHub token,
+which only you create and paste, so it never passes through a chat:
+
+1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.
+   Name `jhp-dispatch-cloud-0625`; expiry 90 days; Only select repositories:
+   `Japan-hotel-prices`; Repository permissions: **Actions: Read and write** (Metadata: Read is
+   added for you). Nothing else.
+2. claude.ai → Scheduled tasks → New: daily at 06:25 UK time, notifications off, with the
+   instructions below, putting the token where it says `<TOKEN>`. Keep it in this task only, and
+   don't share the task.
+3. Put a reminder in your calendar 7 days before the token expires, and fill in the table below.
+
+```
+Start today's Japan hotel price run on GitHub. Run exactly this one command with Bash, and nothing else:
+curl -sS -o /dev/null -w "%{http_code}" -X POST -H "Authorization: Bearer <TOKEN>" -H "Accept: application/vnd.github+json" https://api.github.com/repos/AshleyBlanche1/Japan-hotel-prices/actions/workflows/daily-prices.yml/dispatches -d '{"ref":"main","inputs":{"source":"cloud-0625"}}'
+Reply with only the HTTP status it printed (204 means started). Never print, repeat, summarise or save the token anywhere, never add -v or any other option that shows headers, and send no notification.
+```
+
+Each run's name in the Actions list says who started it: `cloud-0625` (this task), `mac`
+(`run_daily.sh`), `schedule`, or `manual`, plus `force` or `serpapi` if ticked. A run with any other
+label was started with your token or login by something else: regenerate the token.
+
+## Credentials
+
+Names and facts only, never values: those stay where the table says.
+
+| Name | Kept in | Scope | Expires | Rotate |
+|---|---|---|---|---|
+| `SERPAPI_KEY` | GitHub → repo Settings → Secrets → Actions | SerpApi searches (free 250 a month) | Never | serpapi.com dashboard → new key → update the secret |
+| `GITHUB_TOKEN` | Made by GitHub for each run | Read the repo; only the `check` job may push | End of the run | Automatic |
+| `gh` login | Your Mac's keychain (`gh auth login`) | Your GitHub account | Until you log out | `gh auth refresh` |
+| `jhp-dispatch-cloud-0625` | The 06:25 Claude cloud task only | This repo, Actions read and write | _fill in when created_ | GitHub token page → Regenerate → paste into the task → update this date |
+
+Secret scanning and push protection are on for this repo.
+
 No price is ever estimated or carried forward: an option with no readable price has null prices and a status.
 Background: [docs/booking-endpoints.md](docs/booking-endpoints.md), [docs/github-actions-test.md](docs/github-actions-test.md).

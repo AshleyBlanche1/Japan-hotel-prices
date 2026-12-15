@@ -1,4 +1,7 @@
 name: Daily hotel prices
+# Who started each run, and with which tick boxes, shows in the Actions list: a dispatch not labelled
+# cloud-0625 (the Claude cloud task) or mac (run_daily.sh) was started some other way.
+run-name: ${{ github.event_name == 'schedule' && 'Daily prices · schedule' || format('Daily prices · {0}{1}{2}', inputs.source, inputs.force && ' · force' || '', inputs.serpapi && ' · serpapi' || '') }}
 
 # One run for both price sources, one commit to main:
 #   - Booking.com, every day (booking_check.py), all 21 options
@@ -36,11 +39,15 @@ on:
         description: "Also check SerpApi today even if it is not a check day (21 of the 250 free monthly searches)"
         type: boolean
         default: false
+      source:
+        description: "Who started it: cloud-0625 (Claude cloud task), mac (run_daily.sh) or manual"
+        type: string
+        default: manual
   schedule:
     - cron: "30 1,5,9,13,17,21 * * *"   # safety net and retry slots, every four hours; see above
 
 permissions:
-  contents: write
+  contents: read   # least privilege: only the check job, which commits the data, can write
 
 concurrency:
   group: booking   # shared with booking-test.yml: never two runs asking Booking.com at once
@@ -50,6 +57,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: write
     outputs:
       acted: ${{ steps.prices.outputs.acted }}
     steps:
