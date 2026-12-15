@@ -2,12 +2,14 @@
 # Start today's price check on GitHub now, wait for it to finish, then pull the results.
 #
 # GitHub starts scheduled runs many hours late, so whatever reads the prices at 07:00 UK should
-# run this first (about 06:30). A run started this way begins within seconds. It takes 3-5
-# minutes, or about 12 if Booking.com shows a robot check and the five-minute retry runs.
+# run this first (about 06:30). A run started this way begins within seconds and takes 3-5
+# minutes. If Booking.com shows a robot check, the scheduled runs try again at least three hours
+# later, and Google Hotels fills the day in if all three attempts are blocked.
 #
 # Needs the GitHub CLI, logged in (gh auth login). Extra arguments go to "gh workflow run":
 #   ./run_daily.sh                     the normal daily run
-#   ./run_daily.sh -f force=true       ask Booking.com even if today's three attempts are used up
+#   ./run_daily.sh -f force=true       ask Booking.com now, even within three hours of the last attempt
+#                                      or with today's three attempts used up
 #   ./run_daily.sh -f serpapi=true     also check SerpApi today (21 of the 250 free monthly searches)
 # Exit status is 0 if the run passed, non-zero if it failed (its summary page says why).
 set -euo pipefail

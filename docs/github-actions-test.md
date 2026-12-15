@@ -128,3 +128,26 @@ After a month of runs (13 Nov – 14 Dec):
 
 Robot checks so far: on the first attempt on 4 of 32 days (15 Nov, 4 Dec, 11 Dec, 14 Dec).
 15 Nov and 4 Dec recovered the same day; 11 and 14 Dec were the after-midnight case above.
+
+## 15 Dec 2026: retries hours apart, Google Hotels as the rescue
+
+- **Batching tried and ruled out.** Booking.com accepts several searches as GraphQL aliases in
+  one request (HTTP 200) but answers every one with the first search's results; a list of
+  operations in one request gets HTTP 400. So the check stays at one request per hotel (plus one
+  for the free-cancellation rate when the cheapest is non-refundable), 5-10 s apart.
+- **The five-minute retry is gone.** Robot checks come in spells, so a retry minutes later
+  usually met the same one. Attempts are now at least three hours apart (`MIN_GAP` in
+  `booking_check.py`), still at most three a day. The schedule has five slots a day (05:30,
+  09:30, 13:30, 17:30, 21:30 UTC); GitHub starting them late does not matter for retries, and a
+  slot with nothing to do finishes in seconds without a commit.
+- **Google Hotels rescues a blocked day.** If all three attempts end in a robot check, the same
+  run checks SerpApi for all 21 options (`reason` in `serpapi_latest.json`). Routine SerpApi
+  checks moved from every third to every fourth day to leave searches for three rescue days a
+  month inside the free 250.
+- **Failure notices only for a lost or broken day**: blocked all day and the rescue priced fewer
+  than 18, fewer than 18 priced for another reason, an error on its first day, a stale file or a
+  crash. A robot check with attempts left and a rescued day are warnings.
+
+Why not more: on 30 of 32 days GitHub priced every hotel Booking.com listed, and a hotel's price
+moves a median 0.3% a day (586 day-to-day changes; 9 in 10 under 3.7%), so a missed day hides
+little. Anything needing a home device or another service would add more than it saves.
