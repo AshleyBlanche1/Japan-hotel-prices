@@ -1,9 +1,14 @@
 """Daily accurate price check for the Japan 2027 trip using SerpApi's Google Hotels API.
 
 Official API, no scraping. Runs on GitHub Actions with the key stored as the repository
-secret SERPAPI_KEY (never written to any file). Checks all 21 hotel options together
-every third day (about 210 searches a month, inside SerpApi's free 250), at most once a day.
-SERPAPI_FORCE=true (the workflow's "serpapi" tick box) checks on any day. Party: 2 adults + 1 child aged 10, prices in GBP.
+secret SERPAPI_KEY (never written to any file). Checks all 21 hotel options together,
+at most once a day:
+  - every fourth day (7-8 days, 147-168 searches a month, inside SerpApi's free 250);
+  - as a rescue on any day Booking.com showed a robot check on all of the day's attempts
+    (the spare searches cover three such days a month; Booking.com was blocked all day on
+    one day in Nov-Dec 2026);
+  - on any day with SERPAPI_FORCE=true (the workflow's "serpapi" tick box).
+Party: 2 adults + 1 child aged 10, prices in GBP.
 
 Writes data/serpapi_latest.json (today's results) and appends priced rows to
 data/serpapi_prices.jsonl. Never estimates: a hotel with no price is saved with a status.
@@ -20,6 +25,9 @@ from hotels import OPTIONS, nights
 
 API = "https://serpapi.com/search.json"
 SITE = "Booking.com via Google Hotels"
+CHECK_EVERY = 4  # days between routine checks
+LATEST = "data/serpapi_latest.json"
+BOOKING_LATEST = "data/booking_latest.json"
 
 # option_id, search name, check-in, check-out, nights (from hotels.json)
 HOTELS = [(o["option_id"], o["google_name"], o["checkin"], o["checkout"], nights(o)) for o in OPTIONS]
@@ -94,26 +102,50 @@ def check(key, name, ci, co, nights, tokens):
     return extract(detail, nights)
 
 
+def load(path):
+    try:
+        return json.load(open(path))
+    except (OSError, ValueError):
+        return {}
+
+
+def booking_blocked_all_day(booking, today):
+    """True if today's Booking.com file used every attempt and still has robot checks."""
+    from booking_check import MAX_ATTEMPTS
+    return (booking.get("date") == today.isoformat() and booking.get("attempts", 0) >= MAX_ATTEMPTS
+            and any(r.get("status") == "robot check" for r in booking.get("results", [])))
+
+
+def plan(today, force, serp, booking):
+    """Why to check all 21 hotels today, or None (printing why not). At most once a day; a
+    forced check may run again only if today's results are incomplete."""
+    if serp.get("date") == today.isoformat():
+        priced = sum(1 for r in serp.get("results", []) if r.get("price_gbp") is not None)
+        if not force or priced >= len(HOTELS):
+            print("Already checked today; skipping to save free searches.")
+            return None
+    if force:
+        return "forced"
+    if booking_blocked_all_day(booking, today):
+        return "rescue: Booking.com showed a robot check on all of today's attempts"
+    if today.toordinal() % CHECK_EVERY == 0:
+        return f"routine check (every {CHECK_EVERY} days)"
+    print(f"Not a check day (every {CHECK_EVERY} days) and Booking.com was not blocked all day; nothing to do. "
+          f"Next routine check in {CHECK_EVERY - today.toordinal() % CHECK_EVERY} day(s).")
+    return None
+
+
 def main():
     key = os.environ.get("SERPAPI_KEY")
     if not key:
         raise SystemExit("SERPAPI_KEY secret is missing")
     today = datetime.now(ZoneInfo("Europe/London")).date()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    # All 21 hotels together, every third day (about 210 searches a month, inside the free 250).
-    # The workflow can start several times a day, so a day that already has results is skipped.
-    # SERPAPI_FORCE=true checks on any day (the workflow's "serpapi" tick box).
-    force = os.environ.get("SERPAPI_FORCE") == "true"
-    if not force and today.toordinal() % 3 != 0:
-        print("Not a check day (every third day); nothing to do. Next check in", 3 - today.toordinal() % 3, "day(s).")
+    reason = plan(today, os.environ.get("SERPAPI_FORCE") == "true", load(LATEST), load(BOOKING_LATEST))
+    if reason is None:
         return
+    print("Checking all 21 hotels:", reason)
     todays = HOTELS
-    if os.path.exists("data/serpapi_latest.json"):
-        prev = json.load(open("data/serpapi_latest.json"))
-        priced = sum(1 for r in prev.get("results", []) if r.get("price_gbp") is not None)
-        if prev.get("date") == today.isoformat() and (not force or priced >= len(HOTELS)):
-            print("Already checked today; skipping to save free searches.")
-            return
     os.makedirs("data", exist_ok=True)
     tokens = json.load(open(TOKENS_FILE)) if os.path.exists(TOKENS_FILE) else {}
     results = []
@@ -127,7 +159,8 @@ def main():
         results.append(row)
         print(oid, row["status"], row.get("price_gbp"))
     json.dump(tokens, open(TOKENS_FILE, "w"), indent=1)
-    json.dump({"date": today.isoformat(), "checked_at": now, "results": results}, open("data/serpapi_latest.json", "w"), indent=1)
+    json.dump({"date": today.isoformat(), "checked_at": now, "reason": reason, "results": results},
+              open(LATEST, "w"), indent=1)
     with open("data/serpapi_prices.jsonl", "a") as f:
         for r in results:
             if r.get("price_gbp") is not None:

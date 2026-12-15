@@ -8,9 +8,9 @@ Daily hotel prices for the Japan 2027 trip: 21 hotel options (Tokyo, Osaka, Kyot
 | | |
 |---|---|
 | Workflow | [.github/workflows/daily-prices.yml](.github/workflows/daily-prices.yml): one run, one commit |
-| Start it | `./run_daily.sh` starts it now and waits (GitHub's own schedule runs hours late, so 05:30 and 17:30 UTC are only a fallback) |
-| Booking.com | [booking_check.py](booking_check.py), daily, all 21 options; at most three attempts a day, including a five-minute retry after a robot check |
-| Google Hotels | [serpapi_check.py](serpapi_check.py) via SerpApi, every third day (inside the free 250 searches a month) |
+| Start it | `./run_daily.sh` starts it now and waits. GitHub's own schedule (05:30, 09:30, 13:30, 17:30, 21:30 UTC) runs hours late, so it is the safety net and the retry slots; a run with nothing to do finishes in seconds |
+| Booking.com | [booking_check.py](booking_check.py), daily, all 21 options; at most three attempts a day, at least three hours apart (robot checks come in spells) |
+| Google Hotels | [serpapi_check.py](serpapi_check.py) via SerpApi, every fourth day, plus a rescue on any day Booking.com was blocked on all three attempts (inside the free 250 searches a month) |
 | Hotel list | [hotels.json](hotels.json): the one list both checks read |
 | Tests | `python tests/test_booking.py && python tests/test_serpapi.py` (offline) |
 
@@ -20,7 +20,7 @@ Daily hotel prices for the Japan 2027 trip: 21 hotel options (Tokyo, Osaka, Kyot
 |---|---|
 | `data/booking_latest.json` | Today's Booking.com result for all 21 options, plus `attempts` and `unpriced_since` |
 | `data/booking_prices.jsonl` | Every priced Booking.com row, one per line (from 13 Nov 2026) |
-| `data/serpapi_latest.json`, `data/serpapi_prices.jsonl` | The same for Google Hotels |
+| `data/serpapi_latest.json`, `data/serpapi_prices.jsonl` | The same for Google Hotels; `reason` says why it ran (routine, rescue or forced) |
 
 No price is ever estimated or carried forward: an option with no readable price has null prices and a status.
 Background: [docs/booking-endpoints.md](docs/booking-endpoints.md), [docs/github-actions-test.md](docs/github-actions-test.md).

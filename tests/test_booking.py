@@ -236,6 +236,28 @@ def test_late_run_after_midnight():
     assert len(asked) == 21 and doc["attempts"] == 2 and state["blocked"] is False
 
 
+def test_attempts_spaced_three_hours():
+    # Robot checks come in spells: a retry within three hours of the last attempt asks nothing
+    today = bc.datetime.now(bc.LONDON).date().isoformat()
+    now = bc.datetime.now(bc.timezone.utc)
+    def blocked_at(hours_ago):
+        return prev_doc(today, lambda i: "robot check", attempts=1) | {
+            "checked_at": (now - bc.timedelta(hours=hours_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    state = {}
+    doc, asked = with_fake_check({}, go_with(blocked_at(1), state=state))
+    assert doc is None and asked == [] and state["acted"] is False
+    doc, asked = with_fake_check({}, go_with(blocked_at(1), force=True))
+    assert len(asked) == 21
+    doc, asked = with_fake_check({}, go_with(blocked_at(3.1)))
+    assert len(asked) == 21 and doc["attempts"] == 2
+    # A complete day says so, whatever the time; yesterday's file never holds a run back
+    done = prev_doc(today, lambda i: "ok") | {"checked_at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    assert with_fake_check({}, go_with(done))[0] is None
+    late = prev_doc("2000-01-01", lambda i: "robot check", attempts=3) | {"checked_at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    assert len(with_fake_check({}, go_with(late))[1]) == 21
+    assert bc.parse_utc("2026-12-15T06:31:02Z").hour == 6 and bc.parse_utc("x") is None and bc.parse_utc(None) is None
+
+
 def test_unpriced_since_and_history():
     today = bc.datetime.now(bc.LONDON).date().isoformat()
     dusit = 11

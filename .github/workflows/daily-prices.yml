@@ -1,25 +1,27 @@
 name: Daily hotel prices
 
 # One run for both price sources, one commit to main:
-#   - Google Hotels via SerpApi, every third day (serpapi_check.py; about 210 of the free 250 searches a month)
 #   - Booking.com, every day (booking_check.py), all 21 options
+#   - Google Hotels via SerpApi (serpapi_check.py): every fourth day, plus a rescue on any day
+#     Booking.com showed a robot check on all three attempts (inside the free 250 searches a month)
 #
 # How it is started: run_daily.sh starts it by hand ("workflow_dispatch") just before the 07:00 UK
-# read and waits for it to finish. GitHub starts scheduled runs many hours late (05:30 UTC runs
-# started 13:30-21:00 UTC in Nov-Dec 2026), so the two schedules below are only a fallback.
+# read and waits for it to finish. The schedules below are the safety net: GitHub starts them late
+# (05:30 UTC runs started 13:30-21:00 UTC in Nov-Dec 2026), which does not matter for retries.
 #
-# Every run does whatever today (UK date) still needs, so a late or extra run is harmless:
+# Every run does whatever today (UK date) still needs, so a late or extra run is harmless and a run
+# with nothing to do finishes in seconds:
 #   - Booking.com: asks only about options with no answer today (robot check, error, or not yet
-#     asked). At most three attempts a day; the "force" tick box ignores that limit.
-#   - If Booking.com shows a robot check, the "retry" job waits five minutes and tries again on a
-#     fresh GitHub server (it counts as one of the three attempts).
-#   - SerpApi: skipped if it is not a check day or today is already checked ("serpapi" tick box forces it).
+#     asked). At most three attempts a day, at least three hours apart, because robot checks come
+#     in spells and a retry minutes later meets the same one. The "force" tick box ignores both.
+#   - SerpApi: runs after Booking.com, so the attempt that uses the day's last try can be rescued
+#     in the same run. Skipped if today is already checked ("serpapi" tick box forces a check).
 #
-# The run is marked FAILED (GitHub e-mails a notice) only when it asked Booking.com and, after any
-# retry, a robot check is left, fewer than 18 of 21 are priced, an option shows an error for the
-# first day, the file is not today's, or a job crashed. A standing problem (the same unpriced status
-# as yesterday, e.g. a hotel not listed in Booking's search) is a warning, so it sends one notice,
-# not one a day. A run that asked nothing passes quietly.
+# The run is marked FAILED (GitHub e-mails a notice) only when a day is really lost or broken:
+# Booking.com blocked on all three attempts and the SerpApi rescue priced fewer than 18 of 21,
+# fewer than 18 priced for any other reason, an option shows an error for the first day, the file
+# is not today's, or a job crashed. A robot check with attempts left, a rescued day, and a standing
+# problem (the same unpriced status as yesterday) are warnings. A run that asked nothing passes quietly.
 
 on:
   workflow_dispatch:
@@ -33,8 +35,7 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: "30 5 * * *"    # fallback only; see above
-    - cron: "30 17 * * *"   # fallback only
+    - cron: "30 5,9,13,17,21 * * *"   # safety net and retry slots; see above
 
 permissions:
   contents: write
@@ -49,7 +50,6 @@ jobs:
     timeout-minutes: 25
     outputs:
       acted: ${{ steps.prices.outputs.acted }}
-      can_retry: ${{ steps.prices.outputs.can_retry }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,12 +59,6 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python tests/test_booking.py > /dev/null && python tests/test_serpapi.py
-      - name: Google Hotels prices (SerpApi, every third day)
-        continue-on-error: true
-        env:
-          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
-          SERPAPI_FORCE: ${{ inputs.serpapi }}
-        run: python -u serpapi_check.py
       - name: Booking.com prices (whatever today still needs)
         id: prices
         env:
@@ -72,6 +66,13 @@ jobs:
         run: |
           if [ "$FORCE" = "true" ]; then python -u booking_check.py --write --force
           else python -u booking_check.py --write; fi
+      - name: Google Hotels prices (SerpApi, every fourth day or rescue)
+        if: ${{ !cancelled() && steps.prices.outcome != 'skipped' }}   # after Booking.com, even if it failed
+        continue-on-error: true
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SERPAPI_FORCE: ${{ inputs.serpapi }}
+        run: python -u serpapi_check.py
       - name: Commit
         if: always()
         run: |
@@ -83,35 +84,8 @@ jobs:
           git pull --rebase origin main
           git push
 
-  retry:
-    needs: check
-    if: needs.check.outputs.can_retry == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - name: Wait five minutes
-        run: sleep 300
-      - uses: actions/checkout@v4
-        with:
-          ref: main   # includes the first attempt's commit
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - name: Booking.com second attempt (only options with no answer yet)
-        run: python -u booking_check.py --write
-      - name: Commit
-        run: |
-          git config user.name "price-bot"
-          git config user.email "price-bot@users.noreply.github.com"
-          git add data
-          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
-          git commit -m "Booking.com prices $(TZ=Europe/London date +%F) (second attempt)"
-          git pull --rebase origin main
-          git push
-
   report:
-    needs: [check, retry]
+    needs: check
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -122,32 +96,44 @@ jobs:
       - name: Flag problems
         env:
           CHECK_RESULT: ${{ needs.check.result }}
-          RETRY_RESULT: ${{ needs.retry.result }}
           ACTED: ${{ needs.check.outputs.acted }}
         run: |
           python - <<'EOF'
           import json, os, sys
           from datetime import datetime
           from zoneinfo import ZoneInfo
+          MAX_ATTEMPTS = 3
           problems, warnings = [], []
-          check, retry, acted = os.environ["CHECK_RESULT"], os.environ["RETRY_RESULT"], os.environ["ACTED"] == "true"
+          check, acted = os.environ["CHECK_RESULT"], os.environ["ACTED"] == "true"
           if check != "success":
-              problems.append(f"first attempt job: {check}")
-          if retry not in ("success", "skipped"):
-              problems.append(f"second attempt job: {retry}")
+              problems.append(f"check job: {check}")
           d = json.load(open("data/booking_latest.json"))
           rs = d["results"]
           priced = [r for r in rs if r["status"] in ("ok", "non-refundable only")]
           today = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
           since = d.get("unpriced_since", {})
+          attempts = d.get("attempts", 0)
+          try:
+              serp = json.load(open("data/serpapi_latest.json"))
+          except (OSError, ValueError):
+              serp = {}
+          rescued = [r for r in serp.get("results", []) if serp.get("date") == today and r.get("price_gbp") is not None]
           if acted:  # only judge Booking.com results this run produced
               if d["date"] != today:
                   problems.append(f"file is dated {d['date']}, not today ({today})")
               if len(rs) != 21:
                   problems.append(f"{len(rs)} results instead of 21")
               if any(r["status"] == "robot check" for r in rs):
-                  problems.append(f"Booking.com still showed a robot check (attempt {d.get('attempts')} of 3 today)")
-              if len(priced) < 18:
+                  if attempts < MAX_ATTEMPTS:
+                      warnings.append(f"Booking.com showed a robot check (attempt {attempts} of {MAX_ATTEMPTS} today); "
+                                      "the next scheduled run at least three hours later tries again")
+                  elif len(rescued) >= 18:
+                      warnings.append(f"Booking.com showed a robot check on all {attempts} attempts today; "
+                                      f"Google Hotels' Booking.com price saved for {len(rescued)} of 21 instead")
+                  else:
+                      problems.append(f"Booking.com showed a robot check on all {attempts} attempts today and the "
+                                      f"Google Hotels rescue priced only {len(rescued)} of 21")
+              elif len(priced) < 18:
                   problems.append(f"only {len(priced)} of 21 options priced")
               for r in rs:
                   s = since.get(r["option_id"])
@@ -158,23 +144,22 @@ jobs:
                       problems.append(msg)   # new today: one notice
                   else:
                       warnings.append(msg)   # standing or not an error: shown, no notice
-          if acted:
-              second = "used" if retry == "success" else ("not needed" if retry == "skipped" else retry)
-          else:
-              second = "not needed"
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               if not acted:
-                  f.write("Booking.com was not asked this run (today already complete, or today's attempts used up).\n\n")
-              f.write(f"**{len(priced)} of {len(rs)} priced** ({d['date']}, attempt {d.get('attempts', '?')} today, "
-                      f"runner {d['runner']}; second attempt: {second})\n\n")
-              f.write("| option | status | price_gbp | price_any_gbp | room |\n|---|---|---|---|---|\n")
+                  f.write("Booking.com was not asked this run (today already complete, today's attempts used up, "
+                          "or the last attempt was under three hours ago).\n\n")
+              f.write(f"**{len(priced)} of {len(rs)} priced** on Booking.com ({d['date']}, attempt {attempts or '?'} "
+                      f"of {MAX_ATTEMPTS} today, runner {d['runner']})")
+              if serp.get("date") == today:
+                  f.write(f"; Google Hotels: {len(rescued)} of {len(serp.get('results', []))} ({serp.get('reason', 'checked')})")
+              f.write("\n\n| option | status | price_gbp | price_any_gbp | room |\n|---|---|---|---|---|\n")
               for r in rs:
                   f.write(f"| {r['option_id']} | {r['status']} | {r['price_gbp']} | {r['price_any_gbp']} | {r['room']} |\n")
           for w in warnings:
               print(f"::warning::{w}")
           for p in problems:
               print(f"::error::{p}")
-          print(f"{len(priced)} of {len(rs)} priced; second attempt {second}; "
-                f"{len(problems)} problem(s), {len(warnings)} warning(s)")
+          print(f"{len(priced)} of {len(rs)} priced on Booking.com, attempt {attempts} today; "
+                f"{len(rescued)} from Google Hotels today; {len(problems)} problem(s), {len(warnings)} warning(s)")
           sys.exit(1 if problems else 0)
           EOF

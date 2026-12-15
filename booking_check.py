@@ -8,8 +8,9 @@ every remaining one is recorded as "robot check", no further requests are made, 
 file is still written so the failure is visible.
 
 Every run asks only about what today (UK date) still needs, so it does not matter which
-trigger started it or how late GitHub started it. At most three attempts a day (the daily
-workflow's own five-minute retry counts as one); --force ignores the limit.
+trigger started it or how late GitHub started it. At most three attempts a day, at least
+three hours apart: robot checks come in spells, so a retry minutes later usually meets the same
+one. --force ignores both limits. If all three are blocked, serpapi_check.py fills the day in.
 
 Party: 2 adults + 1 child aged 10, 1 room, prices in GBP for the whole stay.
 
@@ -19,7 +20,8 @@ Usage
   python booking_check.py --diagnose        also print the first 500 characters of every response
   python booking_check.py --write           write data/booking_latest.json and add priced rows to
                                             data/booking_prices.jsonl (all 21 options only)
-  python booking_check.py --write --force   ask even if today's three attempts are used up
+  python booking_check.py --write --force   ask even if today's three attempts are used up, or
+                                            the last attempt was under three hours ago
   python booking_check.py --out FILE        write results to FILE instead (any subset; for tests)
 
 Every request is logged on one line: HTTP status, server/via/x-amzn-waf-action headers,
@@ -84,6 +86,7 @@ PRICED = ("ok", "non-refundable only")
 # docs/booking-endpoints.md), so this is a warning, not an error, and is not re-asked that day.
 NOT_LISTED = "not listed in search results"
 MAX_ATTEMPTS = 3  # Booking.com attempts per day (UK date); --force ignores it
+MIN_GAP = timedelta(hours=3)  # between attempts on the same day; --force ignores it
 
 
 class RobotCheck(Exception):
@@ -283,6 +286,14 @@ def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def parse_utc(ts):
+    """'2026-12-15T06:31:02Z' -> aware datetime, or None if missing or unreadable."""
+    try:
+        return datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
 def needs_asking(r):
     """True if this option has no settled answer for today: never asked, robot check or error."""
     return r is None or r.get("status") == "robot check" or str(r.get("status", "")).startswith("error")
@@ -294,8 +305,9 @@ def run(hotels, out_path, diagnose=False, state=None, force=False):
 
     Every run works the same way, whatever started it and whenever GitHub got round to it:
     options already priced (or settled: sold out, non-refundable only, not listed) today are
-    kept, and only the rest are asked about. If today has nothing left to ask, or today's
-    MAX_ATTEMPTS attempts are used up, it asks nothing (force ignores the limit).
+    kept, and only the rest are asked about. It asks nothing if today has nothing left to ask,
+    today's MAX_ATTEMPTS attempts are used up, or the last attempt was under MIN_GAP ago
+    (force ignores both limits).
 
     state, if given, gets: acted (asked Booking.com), blocked (this run was challenged),
     attempts (today's attempts so far) and new (rows checked by this run)."""
@@ -318,6 +330,11 @@ def run(hotels, out_path, diagnose=False, state=None, force=False):
         return None
     if attempts >= MAX_ATTEMPTS and not force:
         print(f"Already made {attempts} attempts today; not asking Booking.com again until tomorrow.")
+        return None
+    last = parse_utc(prev.get("checked_at")) if previous else None
+    if last and not force and datetime.now(timezone.utc) - last < MIN_GAP:
+        print(f"Last attempt at {last:%H:%M} UTC; next attempt from {last + MIN_GAP:%H:%M} UTC "
+              f"(attempts are spaced {MIN_GAP.seconds // 3600} hours apart).")
         return None
 
     ids = json.load(open(IDS_FILE)) if os.path.exists(IDS_FILE) else {}
@@ -391,7 +408,7 @@ def main(argv=None):
     ap.add_argument("--write", action="store_true", help=f"write {LATEST} and add to {HISTORY} (all 21 options)")
     ap.add_argument("--out", help="write results to this file instead")
     ap.add_argument("--force", action="store_true",
-                    help=f"ask even if today's {MAX_ATTEMPTS} attempts are used up")
+                    help=f"ask even if today's {MAX_ATTEMPTS} attempts are used up or the last was under 3 hours ago")
     a = ap.parse_args(argv)
     if a.write and a.hotels:
         ap.error(f"--write produces {LATEST}, which must hold all 21 options; use --out for a subset")
@@ -401,10 +418,9 @@ def main(argv=None):
     state = {}
     doc = run(hotels, out_path, a.diagnose, state, a.force)
     if os.environ.get("GITHUB_OUTPUT"):  # tells the workflow what happened
-        can_retry = state["blocked"] and state["attempts"] < MAX_ATTEMPTS
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"acted={str(state['acted']).lower()}\nblocked={str(state['blocked']).lower()}\n"
-                    f"can_retry={str(can_retry).lower()}\nattempts={state['attempts']}\n")
+                    f"attempts={state['attempts']}\n")
     if doc is not None and out_path:
         os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
         with open(out_path, "w") as f:
