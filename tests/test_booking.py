@@ -157,8 +157,9 @@ def test_file_format_and_robot_check():
         return bc.run(bc.HOTELS, os.path.join(d, "latest.json"))
     # Challenge on the 4th option: it and every later option are "robot check", nothing more is asked
     doc, asked = with_fake_check({"the-prince-sakura-tower-tokyo": bc.RobotCheck("HTTP 202")}, go)
-    assert list(doc) == ["date", "checked_at", "runner", "attempts", "unpriced_since", "results"]
+    assert list(doc) == ["date", "checked_at", "runner", "attempts", "max_attempts", "unpriced_since", "results"]
     assert doc["runner"] in ("mac", "github-actions") and doc["attempts"] == 1 and doc["unpriced_since"] == {}
+    assert doc["max_attempts"] == bc.MAX_ATTEMPTS
     assert [r["option_id"] for r in doc["results"]] == [h[0] for h in bc.HOTELS]  # exactly 21, in order
     assert all(list(r) == FIELDS and r["date"] == doc["date"] for r in doc["results"])
     assert [r["status"] for r in doc["results"]][3:] == ["robot check"] * 18 and len(asked) == 4
@@ -218,12 +219,15 @@ def test_same_day_rerun():
     assert len(asked) == 21 and doc["attempts"] == 1
     assert all(r["date"] == today and r["checked_at"] != "earlier" for r in doc["results"])
 
-    # Three attempts today: ask nothing more until tomorrow, unless forced
-    used_up = prev_doc(today, lambda i: "robot check", attempts=3)
+    # All of today's attempts made: ask nothing more until tomorrow, unless forced
+    assert bc.MAX_ATTEMPTS == 5
+    used_up = prev_doc(today, lambda i: "robot check", attempts=bc.MAX_ATTEMPTS)
     doc, asked = with_fake_check({}, go_with(used_up))
     assert doc is None and asked == []
+    doc, asked = with_fake_check({}, go_with(prev_doc(today, lambda i: "robot check", attempts=bc.MAX_ATTEMPTS - 1)))
+    assert len(asked) == 21 and doc["attempts"] == bc.MAX_ATTEMPTS
     doc, asked = with_fake_check({}, go_with(used_up, force=True))
-    assert len(asked) == 21 and doc["attempts"] == 4
+    assert len(asked) == 21 and doc["attempts"] == bc.MAX_ATTEMPTS + 1
 
 
 def test_late_run_after_midnight():
@@ -278,6 +282,31 @@ def test_unpriced_since_and_history():
         assert n == len(lines) == 19 and all(r["status"] in bc.PRICED for r in lines)
 
 
+def test_attempt_log():
+    # Each attempt is logged: outcome, how far it got and where the challenge came from
+    state = {}
+    class Last(FakeClient):
+        def __init__(self, diagnose=False):
+            self.calls, self.last = 4, {"http": 202, "waf": "challenge", "pop": "IAD61-P1"}
+    with tempfile.TemporaryDirectory() as d:
+        orig = bc.Client
+        def go(dd):
+            bc.Client = Last
+            try:
+                return bc.run(bc.HOTELS, os.path.join(dd, "latest.json"), state=state)
+            finally:
+                bc.Client = orig
+        doc, asked = with_fake_check({"the-prince-sakura-tower-tokyo": bc.RobotCheck("HTTP 202")}, go)
+        e = state["log"]
+        assert e["outcome"] == "blocked" and e["attempt"] == 1 and e["asked"] == 21 and e["priced"] == 3
+        assert e["blocked_at"] == {"http": 202, "waf": "challenge", "pop": "IAD61-P1", "request": 4} and e["pop"] == "IAD61-P1"
+        p = os.path.join(d, "attempts.jsonl")
+        bc.append_attempt(e, p); bc.append_attempt(dict(e, outcome="ok", at="2026-12-15T13:31:00Z"), p)
+        bc.block_report(p)   # prints, must not fail
+        assert len(open(p).readlines()) == 2
+    bc.block_report(os.path.join(tempfile.gettempdir(), "no-such-file.jsonl"))
+
+
 def test_hotels():
     assert len(bc.HOTELS) == 21 and len({h[0] for h in bc.HOTELS}) == 21
     assert [h[0].split("-")[0] for h in bc.TEST_HOTELS] == ["tokyo", "osaka", "kyoto"]
@@ -285,7 +314,7 @@ def test_hotels():
     assert inp["location"] == {"destType": "HOTEL", "destId": JW} and inp["filters"] == {}
     assert inp["nbAdults"] == 2 and inp["nbChildren"] == 1 and inp["childrenAges"] == [10] and inp["nbRooms"] == 1
     assert bc.search_input(JW, "a", "b", bc.FREE_CANCELLATION)["filters"] == {"selectedFilters": "fc=2"}
-    assert bc.PAUSE[0] >= 5
+    assert bc.PAUSE[0] >= 10
     assert bc.last_free_cancellation_day("2027-08-06T15:00:00Z") == "2027-08-06"
     assert bc.last_free_cancellation_day(None) is None
     # No cookies are stored or sent, even within a run

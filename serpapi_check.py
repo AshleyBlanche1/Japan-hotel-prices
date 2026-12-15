@@ -3,7 +3,9 @@
 Official API, no scraping. Runs on GitHub Actions with the key stored as the repository
 secret SERPAPI_KEY (never written to any file). Checks all 21 hotel options together,
 at most once a day:
-  - every fourth day (7-8 days, 147-168 searches a month, inside SerpApi's free 250);
+  - four days after the last check (7-8 days, 147-168 searches a month, inside SerpApi's free
+    250). Counting from the last check, not by calendar day, means a routine check never lands the
+    day after a rescue and overwrites serpapi_latest.json before the 07:00 task has saved it;
   - as a rescue on any day Booking.com showed a robot check on all of the day's attempts
     (the spare searches cover three such days a month; Booking.com was blocked all day on
     one day in Nov-Dec 2026);
@@ -16,7 +18,7 @@ data/serpapi_prices.jsonl. Never estimates: a hotel with no price is saved with 
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import requests
@@ -25,7 +27,7 @@ from hotels import OPTIONS, nights
 
 API = "https://serpapi.com/search.json"
 SITE = "Booking.com via Google Hotels"
-CHECK_EVERY = 4  # days between routine checks
+CHECK_EVERY = 4  # days from the last check (routine or rescue) to the next routine check
 LATEST = "data/serpapi_latest.json"
 BOOKING_LATEST = "data/booking_latest.json"
 
@@ -119,7 +121,11 @@ def booking_blocked_all_day(booking, today):
 def plan(today, force, serp, booking):
     """Why to check all 21 hotels today, or None (printing why not). At most once a day; a
     forced check may run again only if today's results are incomplete."""
-    if serp.get("date") == today.isoformat():
+    try:
+        last = date.fromisoformat(serp.get("date", ""))
+    except ValueError:
+        last = None
+    if last == today:
         priced = sum(1 for r in serp.get("results", []) if r.get("price_gbp") is not None)
         if not force or priced >= len(HOTELS):
             print("Already checked today; skipping to save free searches.")
@@ -128,10 +134,10 @@ def plan(today, force, serp, booking):
         return "forced"
     if booking_blocked_all_day(booking, today):
         return "rescue: Booking.com showed a robot check on all of today's attempts"
-    if today.toordinal() % CHECK_EVERY == 0:
-        return f"routine check (every {CHECK_EVERY} days)"
-    print(f"Not a check day (every {CHECK_EVERY} days) and Booking.com was not blocked all day; nothing to do. "
-          f"Next routine check in {CHECK_EVERY - today.toordinal() % CHECK_EVERY} day(s).")
+    if last is None or (today - last).days >= CHECK_EVERY:
+        return f"routine check ({CHECK_EVERY} days after the last)"
+    print(f"Last checked {last}; next routine check on {last + timedelta(days=CHECK_EVERY)} "
+          "(or sooner if Booking.com is blocked all day); nothing to do.")
     return None
 
 

@@ -1,44 +1,53 @@
 name: Daily hotel prices
+# Who started each run, and with which tick boxes, shows in the Actions list: a dispatch not labelled
+# cloud-0625 (the Claude cloud task) or mac (run_daily.sh) was started some other way.
+run-name: ${{ github.event_name == 'schedule' && 'Daily prices · schedule' || format('Daily prices · {0}{1}{2}', inputs.source, inputs.force && ' · force' || '', inputs.serpapi && ' · serpapi' || '') }}
 
 # One run for both price sources, one commit to main:
 #   - Booking.com, every day (booking_check.py), all 21 options
-#   - Google Hotels via SerpApi (serpapi_check.py): every fourth day, plus a rescue on any day
-#     Booking.com showed a robot check on all three attempts (inside the free 250 searches a month)
+#   - Google Hotels via SerpApi (serpapi_check.py): four days after the last check, plus a rescue on any day
+#     Booking.com showed a robot check on every attempt (inside the free 250 searches a month)
 #
 # How it is started: run_daily.sh starts it by hand ("workflow_dispatch") just before the 07:00 UK
-# read and waits for it to finish. The schedules below are the safety net: GitHub starts them late
-# (05:30 UTC runs started 13:30-21:00 UTC in Nov-Dec 2026), which does not matter for retries.
+# read and waits for it to finish. The schedules below, every four hours round the clock, are the
+# safety net and the retry slots: GitHub starts them late (05:30 UTC runs started 13:30-21:00 UTC in
+# Nov-Dec 2026), which does not matter for retries.
 #
 # Every run does whatever today (UK date) still needs, so a late or extra run is harmless and a run
 # with nothing to do finishes in seconds:
 #   - Booking.com: asks only about options with no answer today (robot check, error, or not yet
-#     asked). At most three attempts a day, at least three hours apart, because robot checks come
-#     in spells and a retry minutes later meets the same one. The "force" tick box ignores both.
+#     asked). At most five attempts a day, at least three hours apart, so they spread across the
+#     day: robot checks come in spells and a retry minutes later meets the same one. The "force"
+#     tick box ignores both limits. Each attempt is logged in data/booking_requests.jsonl.
 #   - SerpApi: runs after Booking.com, so the attempt that uses the day's last try can be rescued
 #     in the same run. Skipped if today is already checked ("serpapi" tick box forces a check).
 #
 # The run is marked FAILED (GitHub e-mails a notice) only when a day is really lost or broken:
-# Booking.com blocked on all three attempts and the SerpApi rescue priced fewer than 18 of 21,
-# fewer than 18 priced for any other reason, an option shows an error for the first day, the file
-# is not today's, or a job crashed. A robot check with attempts left, a rescued day, and a standing
+# Booking.com blocked on every attempt and the SerpApi rescue priced fewer than 18 of 21,
+# fewer than 18 priced for any other reason, an option shows an error or drops out of Booking.com's
+# search ("not listed") on its first day, the file is not today's, or a job crashed. A robot check with attempts left, a rescued day, and a standing
 # problem (the same unpriced status as yesterday) are warnings. A run that asked nothing passes quietly.
 
 on:
   workflow_dispatch:
     inputs:
       force:
-        description: "Ask Booking.com even if today's three attempts are used up"
+        description: "Ask Booking.com now, even within three hours of the last attempt or with today's five attempts used up"
         type: boolean
         default: false
       serpapi:
         description: "Also check SerpApi today even if it is not a check day (21 of the 250 free monthly searches)"
         type: boolean
         default: false
+      source:
+        description: "Who started it: cloud-0625 (Claude cloud task), mac (run_daily.sh) or manual"
+        type: string
+        default: manual
   schedule:
-    - cron: "30 5,9,13,17,21 * * *"   # safety net and retry slots; see above
+    - cron: "30 1,5,9,13,17,21 * * *"   # safety net and retry slots, every four hours; see above
 
 permissions:
-  contents: write
+  contents: read   # least privilege: only the check job, which commits the data, can write
 
 concurrency:
   group: booking   # shared with booking-test.yml: never two runs asking Booking.com at once
@@ -48,6 +57,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    permissions:
+      contents: write
     outputs:
       acted: ${{ steps.prices.outputs.acted }}
     steps:
@@ -66,7 +77,7 @@ jobs:
         run: |
           if [ "$FORCE" = "true" ]; then python -u booking_check.py --write --force
           else python -u booking_check.py --write; fi
-      - name: Google Hotels prices (SerpApi, every fourth day or rescue)
+      - name: Google Hotels prices (SerpApi, 4 days after the last check, or rescue)
         if: ${{ !cancelled() && steps.prices.outcome != 'skipped' }}   # after Booking.com, even if it failed
         continue-on-error: true
         env:
@@ -102,12 +113,12 @@ jobs:
           import json, os, sys
           from datetime import datetime
           from zoneinfo import ZoneInfo
-          MAX_ATTEMPTS = 3
           problems, warnings = [], []
           check, acted = os.environ["CHECK_RESULT"], os.environ["ACTED"] == "true"
           if check != "success":
               problems.append(f"check job: {check}")
           d = json.load(open("data/booking_latest.json"))
+          MAX_ATTEMPTS = d.get("max_attempts", 3)   # written by booking_check.py
           rs = d["results"]
           priced = [r for r in rs if r["status"] in ("ok", "non-refundable only")]
           today = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
@@ -140,10 +151,11 @@ jobs:
                   if not s:
                       continue
                   msg = f"{r['option_id']}: {s['status']} (since {s['since']})"
-                  if s["status"].startswith("error") and s["since"] == today:
+                  alerting = s["status"].startswith("error") or s["status"] == "not listed in search results"
+                  if alerting and s["since"] == today:
                       problems.append(msg)   # new today: one notice
                   else:
-                      warnings.append(msg)   # standing or not an error: shown, no notice
+                      warnings.append(msg)   # standing, or sold out / non-refundable only: shown, no notice
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               if not acted:
                   f.write("Booking.com was not asked this run (today already complete, today's attempts used up, "

@@ -151,3 +151,23 @@ Robot checks so far: on the first attempt on 4 of 32 days (15 Nov, 4 Dec, 11 Dec
 Why not more: on 30 of 32 days GitHub priced every hotel Booking.com listed, and a hotel's price
 moves a median 0.3% a day (586 day-to-day changes; 9 in 10 under 3.7%), so a missed day hides
 little. Anything needing a home device or another service would add more than it saves.
+- **A hotel dropping out of Booking.com's search e-mails once.** `not listed in search results`
+  now fails the run on its first day, like an error, then stays a warning while it lasts, so a
+  real removal is noticed without the daily notices of 18 Nov – 2 Dec.
+- **Google Hotels counts four days from the last check**, not calendar days. The 07:00 cloud task
+  only reads `serpapi_latest.json`, so a routine check the morning after a rescue would have
+  overwritten the rescue before it was saved to the dashboard.
+
+## 15 Dec 2026: getting Booking.com's own prices as close to every day as possible
+
+| Change | Why |
+|---|---|
+| Five attempts a day, at least three hours apart (was three) | Blocks come in spells (14 Dec stayed blocked 16 hours); more, wider-spread attempts reach past one |
+| Schedule slots every four hours round the clock (01:30, 05:30 ... 21:30 UTC) | Attempts land at different times of day; a slot with nothing to do finishes in seconds |
+| Requests 10-20 s apart (was 5-10 s) | A lighter caller; a run takes about 5-7 minutes. The free-cancellation lookup was already only made when the cheapest rate is non-refundable |
+| Attempt log `data/booking_requests.jsonl` and `--block-report` | Each attempt's outcome, which request was challenged, HTTP status, WAF action and CloudFront location, to tune timing from evidence |
+| `./run_daily.sh --local` | One command to run the check over the home connection and push, for a day GitHub's network stays blocked |
+| Run started from a Claude cloud task (needs a fine-grained token) | So the attempts happen even if GitHub's scheduler is late or skips; see README |
+
+Estimated from 32 days (88% priced first time, about two in three retries succeeding): about 99% of
+days get Booking.com's own prices automatically, and the home command covers the rest.
