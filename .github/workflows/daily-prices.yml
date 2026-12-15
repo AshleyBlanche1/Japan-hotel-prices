@@ -19,8 +19,8 @@ name: Daily hotel prices
 #
 # The run is marked FAILED (GitHub e-mails a notice) only when a day is really lost or broken:
 # Booking.com blocked on all three attempts and the SerpApi rescue priced fewer than 18 of 21,
-# fewer than 18 priced for any other reason, an option shows an error for the first day, the file
-# is not today's, or a job crashed. A robot check with attempts left, a rescued day, and a standing
+# fewer than 18 priced for any other reason, an option shows an error or drops out of Booking.com's
+# search ("not listed") on its first day, the file is not today's, or a job crashed. A robot check with attempts left, a rescued day, and a standing
 # problem (the same unpriced status as yesterday) are warnings. A run that asked nothing passes quietly.
 
 on:
@@ -140,10 +140,11 @@ jobs:
                   if not s:
                       continue
                   msg = f"{r['option_id']}: {s['status']} (since {s['since']})"
-                  if s["status"].startswith("error") and s["since"] == today:
+                  alerting = s["status"].startswith("error") or s["status"] == "not listed in search results"
+                  if alerting and s["since"] == today:
                       problems.append(msg)   # new today: one notice
                   else:
-                      warnings.append(msg)   # standing or not an error: shown, no notice
+                      warnings.append(msg)   # standing, or sold out / non-refundable only: shown, no notice
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               if not acted:
                   f.write("Booking.com was not asked this run (today already complete, today's attempts used up, "

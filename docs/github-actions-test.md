@@ -151,3 +151,6 @@ Robot checks so far: on the first attempt on 4 of 32 days (15 Nov, 4 Dec, 11 Dec
 Why not more: on 30 of 32 days GitHub priced every hotel Booking.com listed, and a hotel's price
 moves a median 0.3% a day (586 day-to-day changes; 9 in 10 under 3.7%), so a missed day hides
 little. Anything needing a home device or another service would add more than it saves.
+- **A hotel dropping out of Booking.com's search e-mails once.** `not listed in search results`
+  now fails the run on its first day, like an error, then stays a warning while it lasts, so a
+  real removal is noticed without the daily notices of 18 Nov – 2 Dec.

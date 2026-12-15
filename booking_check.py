@@ -83,7 +83,8 @@ CHALLENGE_MARKERS = ("AwsWafIntegration", "challenge.js", "captcha", "challenge-
 PRICED = ("ok", "non-refundable only")
 # Booking's search for the hotel did not list it (Dusit Thani Kyoto, 18 Nov - 2 Dec 2026). Asking
 # again the same day does not help and the hotel page itself is behind a challenge (see
-# docs/booking-endpoints.md), so this is a warning, not an error, and is not re-asked that day.
+# docs/booking-endpoints.md), so it is not re-asked that day. The daily report e-mails once, on the
+# first day (unpriced_since), then shows it as a warning while it lasts.
 NOT_LISTED = "not listed in search results"
 MAX_ATTEMPTS = 3  # Booking.com attempts per day (UK date); --force ignores it
 MIN_GAP = timedelta(hours=3)  # between attempts on the same day; --force ignores it
