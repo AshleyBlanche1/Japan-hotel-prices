@@ -30,13 +30,15 @@ GitHub starts scheduled runs hours late, and can skip them. A Claude cloud sched
 which only you create and paste, so it never passes through a chat:
 
 1. GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token.
-   Name `jhp-dispatch-cloud-0625`; expiry 90 days; Only select repositories:
+   Name `jhp-dispatch-cloud-0625`; Expiration: Custom, **15 Sep 2027** (nine months, past the last
+   check on 7 Aug and the end of the trip, so it never needs replacing); Only select repositories:
    `Japan-hotel-prices`; Repository permissions: **Actions: Read and write** (Metadata: Read is
    added for you). Nothing else.
 2. claude.ai → Scheduled tasks → New: daily at 06:25 UK time, notifications off, with the
    instructions below, putting the token where it says `<TOKEN>`. Keep it in this task only, and
    don't share the task.
-3. Put a reminder in your calendar 7 days before the token expires, and fill in the table below.
+3. Nothing to rotate: the token expires by itself after the project ends. Regenerate it only if
+   it might have leaked (see the run labels below).
 
 ```
 Start today's Japan hotel price run on GitHub. Run exactly this one command with Bash, and nothing else:
@@ -57,7 +59,7 @@ Names and facts only, never values: those stay where the table says.
 | `SERPAPI_KEY` | GitHub → repo Settings → Secrets → Actions | SerpApi searches (free 250 a month) | Never | serpapi.com dashboard → new key → update the secret |
 | `GITHUB_TOKEN` | Made by GitHub for each run | Read the repo; only the `check` job may push | End of the run | Automatic |
 | `gh` login | Your Mac's keychain (`gh auth login`) | Your GitHub account | Until you log out | `gh auth refresh` |
-| `jhp-dispatch-cloud-0625` | The 06:25 Claude cloud task only | This repo, Actions read and write | _fill in when created_ | GitHub token page → Regenerate → paste into the task → update this date |
+| `jhp-dispatch-cloud-0625` | The 06:25 Claude cloud task only | This repo, Actions read and write | 15 Sep 2027 | Only if it might have leaked: GitHub token page → Regenerate → paste into the task |
 
 Secret scanning and push protection are on for this repo.
 
