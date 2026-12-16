@@ -1,13 +1,16 @@
 {
- "date": "2026-12-14",
- "checked_at": "2026-12-14T07:07:31Z",
+ "date": "2026-12-16",
+ "checked_at": "2026-12-16T01:25:57Z",
  "runner": "github-actions",
+ "attempts": 1,
+ "max_attempts": 5,
+ "unpriced_since": {},
  "results": [
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-1-1-hotel-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -21,10 +24,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-1-jw-marriott-hotel-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -38,10 +41,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-1-hotel-toranomon-hills",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -55,10 +58,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-1-the-prince-sakura-tower-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -72,10 +75,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-1-ana-intercontinental-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -89,10 +92,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-1-the-prince-park-tower-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -106,10 +109,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-1-grand-prince-hotel-shin-takanawa",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -123,10 +126,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "osaka-the-osaka-station-hotel",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -140,10 +143,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "osaka-the-gate-hotel-osaka-by-hulic",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -157,10 +160,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "osaka-rihga-royal-hotel-osaka",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -174,10 +177,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "osaka-the-royal-park-hotel-iconic-osaka-midosuji",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -191,10 +194,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "kyoto-dusit-thani-kyoto",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -208,10 +211,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "kyoto-hotel-the-celestine-kyoto-gion",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -225,10 +228,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "kyoto-the-thousand-kyoto",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -242,10 +245,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "kyoto-hilton-kyoto",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -259,10 +262,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-2-jw-marriott-hotel-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -276,10 +279,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-2-gajoen-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -293,10 +296,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-2-the-prince-sakura-tower-tokyo",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -310,10 +313,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-2-grand-prince-hotel-takanawa",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -327,10 +330,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-2-intercontinental-tokyo-bay",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
@@ -344,10 +347,10 @@
    "status": "robot check"
   },
   {
-   "date": "2026-12-14",
+   "date": "2026-12-16",
    "option_id": "tokyo-2-grand-prince-hotel-shin-takanawa",
    "site": "Booking.com",
-   "checked_at": "2026-12-14T07:07:31Z",
+   "checked_at": "2026-12-16T01:25:57Z",
    "price_gbp": null,
    "price_any_gbp": null,
    "genius_gbp": null,
