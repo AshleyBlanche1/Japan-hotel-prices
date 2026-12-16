@@ -4,7 +4,8 @@
 // Setup (once): Project Settings > time zone Europe/London; Script properties (pasted by Ashley,
 // never in this file):
 //   GITHUB_TOKEN  a second fine-grained token: this repo only, Actions read and write (Metadata read)
-//   HC_PING_URL   optional: the healthchecks.io ping URL for "Booking.com priced today"
+//   HC_PING_URL   optional: the healthchecks.io ping URL for "Booking.com priced today" (from 13:00 UK)
+//   HC_TRY_PING_URL optional: the healthchecks.io ping URL for "a Booking.com try happened today" (from 06:00 UK)
 // Then run install() once from the editor and allow the permissions it asks for.
 //
 // It never asks Booking.com anything: it reads the public data file and asks GitHub to start the
@@ -28,17 +29,17 @@ function install() {
 function todayStatus(doc, now) {
   now = now || new Date();
   var today = Utilities.formatDate(now, 'Europe/London', 'yyyy-MM-dd');
-  if (!doc || doc.date !== today) return { due: true, priced: 0, reason: 'no Booking.com file for today yet' };
+  if (!doc || doc.date !== today) return { due: true, priced: 0, tried: false, reason: 'no Booking.com file for today yet' };
   var rs = doc.results || [];
   var todo = rs.filter(function (r) { return r.status === 'robot check' || String(r.status || '').indexOf('error') === 0; }).length
     + Math.max(0, 21 - rs.length);
   var priced = rs.filter(function (r) { return PRICED.indexOf(r.status) >= 0; }).length;
   var attempts = doc.attempts == null ? 1 : doc.attempts, max = doc.max_attempts == null ? 8 : doc.max_attempts;
   var last = Date.parse(doc.checked_at || '');
-  if (todo === 0) return { due: false, priced: priced, reason: 'today is complete' };
-  if (attempts >= max) return { due: false, priced: priced, reason: 'all ' + attempts + ' attempts used today' };
-  if (last && now - last < GAP_MS) return { due: false, priced: priced, reason: 'last attempt under three hours ago' };
-  return { due: true, priced: priced, reason: todo + ' option(s) still to ask, attempt ' + (attempts + 1) + ' of ' + max };
+  if (todo === 0) return { due: false, priced: priced, tried: true, reason: 'today is complete' };
+  if (attempts >= max) return { due: false, priced: priced, tried: true, reason: 'all ' + attempts + ' attempts used today' };
+  if (last && now - last < GAP_MS) return { due: false, priced: priced, tried: true, reason: 'last attempt under three hours ago' };
+  return { due: true, priced: priced, tried: true, reason: todo + ' option(s) still to ask, attempt ' + (attempts + 1) + ' of ' + max };
 }
 
 function gh_(path, method, body, token) {
@@ -52,7 +53,7 @@ function gh_(path, method, body, token) {
 /** Hourly: start a run if a try is due; once a day switch both workflows on; from 13:00 UK send the verdict. */
 function tick() {
   var props = PropertiesService.getScriptProperties();
-  var token = props.getProperty('GITHUB_TOKEN'), hc = props.getProperty('HC_PING_URL');
+  var token = props.getProperty('GITHUB_TOKEN'), hc = props.getProperty('HC_PING_URL'), hcTry = props.getProperty('HC_TRY_PING_URL');
   var hour = Number(Utilities.formatDate(new Date(), 'Europe/London', 'H'));
   var log = [];
   if (hour === 6) {
@@ -66,6 +67,11 @@ function tick() {
   if (st.due) {
     var code = gh_('daily-prices.yml/dispatches', 'post', { ref: 'main', inputs: { source: SOURCE } }, token).getResponseCode();
     log.push('start run: HTTP ' + code + (code === 204 ? ' (started)' : ''));
+  }
+  if (hcTry && hour >= 6) {
+    UrlFetchApp.fetch(st.tried ? hcTry : hcTry + '/fail', { method: 'post', muteHttpExceptions: true,
+      payload: st.tried ? 'Booking.com: tried today (' + SOURCE + ')' : 'Booking.com: no try has happened today yet (' + SOURCE + ')' });
+    log.push('morning check: ' + (st.tried ? 'tried' : 'fail'));
   }
   if (hc && hour >= 13) {
     var ok = st.priced >= 18;

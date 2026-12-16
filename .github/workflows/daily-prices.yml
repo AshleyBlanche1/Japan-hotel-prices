@@ -23,12 +23,12 @@ run-name: ${{ github.event_name == 'schedule' && 'Daily prices · schedule' || f
 #   - SerpApi: runs after Booking.com, so the attempt that uses the day's last try can be rescued
 #     in the same run. Skipped if today is already checked ("serpapi" tick box forces a check).
 #
-# The run is marked FAILED (GitHub e-mails a notice) only when a day is really lost or broken:
-# Booking.com blocked on every attempt (even when Google Hotels filled the day), the tests failed or
+# The run is marked FAILED (GitHub e-mails a notice) when any Booking.com try is blocked (with the time the
+# next try is due), Booking.com blocked on every attempt (even when Google Hotels filled the day), the tests failed or
 # the script crashed (the run then used the last-good code, tag last-good),
 # fewer than 18 priced for any other reason, an option shows an error or drops out of Booking.com's
-# search ("not listed") on its first day, the file is not today's, or a job crashed. A robot check with attempts left, a rescued day, and a standing
-# problem (the same unpriced status as yesterday) are warnings. A run that asked nothing passes quietly.
+# search ("not listed") on its first day, the file is not today's, or a job crashed. A standing problem (the same unpriced status as yesterday) is a
+# warning. A run that asked nothing passes quietly.
 
 on:
   workflow_dispatch:
@@ -201,8 +201,12 @@ jobs:
                   problems.append(f"{len(rs)} results instead of 21")
               if any(r["status"] == "robot check" for r in rs):
                   if attempts < MAX_ATTEMPTS:
-                      warnings.append(f"Booking.com showed a robot check (attempt {attempts} of {MAX_ATTEMPTS} today); "
-                                      "a retry is queued for three hours later")
+                      # every blocked try fails the run, so GitHub e-mails each one (Ashley's choice, 16 Dec 2026)
+                      from datetime import timedelta
+                      last = datetime.strptime(d["checked_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=ZoneInfo("UTC"))
+                      retry = (last + timedelta(hours=3)).astimezone(ZoneInfo("Europe/London")).strftime("%H:%M")
+                      problems.append(f"Booking.com try {attempts} of {MAX_ATTEMPTS} today was blocked (robot check); "
+                                      f"{len(priced)} of 21 priced so far. The next try is due from {retry} UK")
                   elif len(rescued) >= 18:
                       problems.append(f"Booking.com showed a robot check on all {attempts} attempts today: no "
                                       f"Booking.com prices. Google Hotels' Booking.com price saved for {len(rescued)} of 21 instead")

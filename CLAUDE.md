@@ -9,8 +9,8 @@ Tracks prices for 21 hotel options (Tokyo, Osaka, Kyoto; 2 adults, 1 child aged 
 | `booking_check.py` | Booking.com prices: POST to `/dml/graphql`, no cookies. Up to `MAX_ATTEMPTS` (8) a day, at least `MIN_GAP` (3 h) apart; `--force` ignores both. `--due` says whether a try is due (the watchdogs use it). `--block-report` summarises robot checks |
 | `serpapi_check.py` | Google Hotels via SerpApi: routine every `CHECK_EVERY` (4) days after the last check, plus a rescue when Booking.com is blocked on every attempt. Free tier: 250 searches a month |
 | `hotels.json`, `hotels.py` | The 21 options: dates, Booking.com slug, SerpApi ids |
-| `.github/workflows/daily-prices.yml` | Cron `17 * * * *` UTC: tests (last-good code if they fail) → Booking.com → SerpApi → commit → retry queued after a robot check (`retry-wait` environment, 3 h timer); `report` job e-mails on failure. Manual inputs: force, serpapi, source |
-| `.github/workflows/watchdog.yml` | Cron `47 * * * *`: keeps the daily workflow on, starts it when a try is due, sends the healthchecks verdict from 13:00 UK |
+| `.github/workflows/daily-prices.yml` | Cron `17 * * * *` UTC: tests (last-good code if they fail) → Booking.com → SerpApi → commit → retry queued after a robot check (`retry-wait` environment, 3 h timer); `report` job fails the run (GitHub e-mails) on every blocked try and on any real problem. Manual inputs: force, serpapi, source |
+| `.github/workflows/watchdog.yml` | Cron `47 * * * *`: keeps the daily workflow on, starts it when a try is due, tells healthchecks whether a try has happened (from 06:00 UK) and whether today is priced (from 13:00 UK) |
 | `ops/` | The outside watchdogs: `cloudflare-watchdog.js` (Cloudflare Worker) and `apps-script-watchdog.gs` (Google Apps Script). Deployed by hand; see `docs/redundancy.md` |
 | `run_daily.sh` | Starts the workflow from the Mac; `--local` runs the Booking.com check from home and pushes (main only, clean tree) |
 | `data/` | `booking_latest.json` (today), `booking_prices.jsonl` (history), `booking_requests.jsonl` (one line per attempt), `serpapi_*` |

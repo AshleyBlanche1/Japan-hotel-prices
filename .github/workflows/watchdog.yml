@@ -4,6 +4,8 @@ name: Watchdog
 # still starts it. It never asks Booking.com anything itself.
 #   - keeps the daily workflow switched on (GitHub switches off schedules after 60 days without commits)
 #   - starts the daily workflow when a Booking.com try is due (booking_check.py --due)
+#   - from 06:00 UK, every run tells healthchecks.io whether a Booking.com try has happened today (secret
+#     HC_TRY_PING_URL): "tried" or "fail", so a day with no run at all is caught in the morning
 #   - from 13:00 UK, every run sends the day's verdict to healthchecks.io (secret HC_PING_URL): "priced"
 #     or "fail". healthchecks e-mails and notifies the phone when it turns to "fail", again when it
 #     recovers, and if no verdict arrives for a day (every sender down).
@@ -42,6 +44,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run daily-prices.yml --ref main -f source=watchdog
+      - name: Morning check to healthchecks.io (from 06:00 UK) - has a try happened today?
+        env:
+          HC_TRY_PING_URL: ${{ secrets.HC_TRY_PING_URL }}
+          ATTEMPTS: ${{ steps.due.outputs.attempts }}
+        run: |
+          [ "$(TZ=Europe/London date +%H)" -ge 6 ] || { echo "morning checks start at 06:00 UK"; exit 0; }
+          [ -n "$HC_TRY_PING_URL" ] || { echo "HC_TRY_PING_URL not set"; exit 0; }
+          if [ "${ATTEMPTS:-0}" -ge 1 ]; then
+            curl -fsS -m 10 --retry 3 -o /dev/null --data-raw "Booking.com: $ATTEMPTS try/tries today" "$HC_TRY_PING_URL"
+          else
+            curl -fsS -m 10 --retry 3 -o /dev/null --data-raw "Booking.com: no try has happened today by $(TZ=Europe/London date +%H:%M) UK" "$HC_TRY_PING_URL/fail"
+          fi
       - name: Daily verdict to healthchecks.io (from 13:00 UK)
         env:
           HC_PING_URL: ${{ secrets.HC_PING_URL }}
