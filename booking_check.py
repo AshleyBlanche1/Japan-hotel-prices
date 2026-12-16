@@ -93,7 +93,7 @@ PRICED = ("ok", "non-refundable only")
 # docs/booking-endpoints.md), so it is not re-asked that day. The daily report e-mails once, on the
 # first day (unpriced_since), then shows it as a warning while it lasts.
 NOT_LISTED = "not listed in search results"
-MAX_ATTEMPTS = 5  # Booking.com attempts per day (UK date); --force ignores it
+MAX_ATTEMPTS = 8  # Booking.com attempts per day (UK date), 3 h apart, so tries cover the whole day; --force ignores it
 MIN_GAP = timedelta(hours=3)  # between attempts on the same day; --force ignores it
 
 
@@ -309,6 +309,33 @@ def needs_asking(r):
     return r is None or r.get("status") == "robot check" or str(r.get("status", "")).startswith("error")
 
 
+def today_status(hotels, out_path, force=False):
+    """What today (UK date) still needs, from today's file at out_path, without asking Booking.com.
+    due is False when today is complete, today's MAX_ATTEMPTS attempts are used up, or the last
+    attempt was under MIN_GAP ago (force ignores the last two). Used by run() and by --due, which
+    the watchdogs call to decide whether to start a run."""
+    today = datetime.now(LONDON).date().isoformat()
+    prev = json.load(open(out_path)) if out_path and os.path.exists(out_path) else {}
+    previous, attempts = {}, 0
+    if prev.get("date") == today:  # never carry yesterday's prices into a file dated today
+        previous = {r["option_id"]: r for r in prev.get("results", [])}
+        # files written before attempts were counted: a robot check means one attempt is used
+        attempts = prev.get("attempts", 1 if previous else 0)
+    todo = [h for h in hotels if needs_asking(previous.get(h[0]))]
+    priced = sum(1 for r in previous.values() if r.get("status") in PRICED)
+    last = parse_utc(prev.get("checked_at")) if previous else None
+    due, reason = True, f"{len(todo)} option(s) still to ask (attempt {attempts + 1} today)"
+    if not todo:
+        due, reason = False, "Today's check is already complete; nothing to ask."
+    elif attempts >= MAX_ATTEMPTS and not force:
+        due, reason = False, f"Already made {attempts} attempts today; not asking Booking.com again until tomorrow."
+    elif last and not force and datetime.now(timezone.utc) - last < MIN_GAP:
+        due, reason = False, (f"Last attempt at {last:%H:%M} UTC; next attempt from {last + MIN_GAP:%H:%M} UTC "
+                              f"(attempts are spaced {MIN_GAP.seconds // 3600} hours apart).")
+    return {"today": today, "prev": prev, "previous": previous, "attempts": attempts, "todo": todo,
+            "priced": priced, "complete": not todo, "due": due, "reason": reason}
+
+
 def run(hotels, out_path, diagnose=False, state=None, force=False):
     """Check whatever today still needs, merge with today's file at out_path (if any) and return
     the document, or None if nothing was asked.
@@ -327,24 +354,11 @@ def run(hotels, out_path, diagnose=False, state=None, force=False):
     state = state if state is not None else {}
     state.update(acted=False, blocked=False, attempts=0, new=[])
 
-    prev = json.load(open(out_path)) if out_path and os.path.exists(out_path) else {}
-    previous, attempts = {}, 0
-    if prev.get("date") == today:  # never carry yesterday's prices into a file dated today
-        previous = {r["option_id"]: r for r in prev.get("results", [])}
-        # files written before attempts were counted: a robot check means one attempt is used
-        attempts = prev.get("attempts", 1 if previous else 0)
+    st = today_status(hotels, out_path, force)
+    prev, previous, attempts, todo = st["prev"], st["previous"], st["attempts"], st["todo"]
     state["attempts"] = attempts
-    todo = [h for h in hotels if needs_asking(previous.get(h[0]))]
-    if not todo:
-        print("Today's check is already complete; nothing to ask.")
-        return None
-    if attempts >= MAX_ATTEMPTS and not force:
-        print(f"Already made {attempts} attempts today; not asking Booking.com again until tomorrow.")
-        return None
-    last = parse_utc(prev.get("checked_at")) if previous else None
-    if last and not force and datetime.now(timezone.utc) - last < MIN_GAP:
-        print(f"Last attempt at {last:%H:%M} UTC; next attempt from {last + MIN_GAP:%H:%M} UTC "
-              f"(attempts are spaced {MIN_GAP.seconds // 3600} hours apart).")
+    if not st["due"]:
+        print(st["reason"])
         return None
 
     ids = json.load(open(IDS_FILE)) if os.path.exists(IDS_FILE) else {}
@@ -446,9 +460,19 @@ def main(argv=None):
     ap.add_argument("--force", action="store_true",
                     help=f"ask even if today's {MAX_ATTEMPTS} attempts are used up or the last was under 3 hours ago")
     ap.add_argument("--block-report", action="store_true", help=f"summarise {ATTEMPT_LOG} and exit")
+    ap.add_argument("--due", action="store_true",
+                    help=f"say whether an attempt is due now (reads {LATEST}, asks Booking.com nothing) and exit")
     a = ap.parse_args(argv)
     if a.block_report:
         block_report()
+        return 0
+    if a.due:
+        st = today_status(HOTELS, a.out or LATEST, a.force)
+        print(f"due={str(st['due']).lower()}: {st['reason']} ({st['priced']} of 21 priced today)")
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                f.write(f"due={str(st['due']).lower()}\ncomplete={str(st['complete']).lower()}\n"
+                        f"priced={st['priced']}\nattempts={st['attempts']}\n")
         return 0
     if a.write and a.hotels:
         ap.error(f"--write produces {LATEST}, which must hold all 21 options; use --out for a subset")

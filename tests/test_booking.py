@@ -220,7 +220,7 @@ def test_same_day_rerun():
     assert all(r["date"] == today and r["checked_at"] != "earlier" for r in doc["results"])
 
     # All of today's attempts made: ask nothing more until tomorrow, unless forced
-    assert bc.MAX_ATTEMPTS == 5
+    assert bc.MAX_ATTEMPTS == 8
     used_up = prev_doc(today, lambda i: "robot check", attempts=bc.MAX_ATTEMPTS)
     doc, asked = with_fake_check({}, go_with(used_up))
     assert doc is None and asked == []
@@ -260,6 +260,35 @@ def test_attempts_spaced_three_hours():
     late = prev_doc("2000-01-01", lambda i: "robot check", attempts=3) | {"checked_at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
     assert len(with_fake_check({}, go_with(late))[1]) == 21
     assert bc.parse_utc("2026-12-15T06:31:02Z").hour == 6 and bc.parse_utc("x") is None and bc.parse_utc(None) is None
+
+
+def test_today_status_for_watchdogs():
+    # The watchdogs ask "is a try due?" without asking Booking.com; it must agree with run()
+    today = bc.datetime.now(bc.LONDON).date().isoformat()
+    now = bc.datetime.now(bc.timezone.utc)
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "latest.json")
+        st = bc.today_status(bc.HOTELS, p)   # no file yet
+        assert st["due"] and len(st["todo"]) == 21 and st["priced"] == 0 and not st["complete"]
+        for doc, due, complete in [
+            (prev_doc(today, lambda i: "ok"), False, True),
+            (prev_doc("2000-01-01", lambda i: "ok", attempts=3), True, False),
+            (prev_doc(today, lambda i: "robot check", attempts=bc.MAX_ATTEMPTS), False, False),
+            (prev_doc(today, lambda i: "robot check", attempts=1)
+             | {"checked_at": (now - bc.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")}, False, False),
+            (prev_doc(today, lambda i: "robot check", attempts=1)
+             | {"checked_at": (now - bc.timedelta(hours=3.1)).strftime("%Y-%m-%dT%H:%M:%SZ")}, True, False)]:
+            json.dump(doc, open(p, "w"))
+            st = bc.today_status(bc.HOTELS, p)
+            assert (st["due"], st["complete"]) == (due, complete), st["reason"]
+        assert bc.today_status(bc.HOTELS, p, force=True)["due"]
+        out = os.path.join(d, "gh_out")
+        os.environ["GITHUB_OUTPUT"] = out
+        try:
+            assert bc.main(["--due", "--out", p]) == 0
+        finally:
+            del os.environ["GITHUB_OUTPUT"]
+        assert "due=true" in open(out).read()
 
 
 def test_unpriced_since_and_history():
