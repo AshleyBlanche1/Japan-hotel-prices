@@ -50,7 +50,7 @@ Booking.com is never asked more than eight times a day, and a blocked try stops 
 
 ## Setup outside the repo
 
-Tokens and ping URLs are pasted by Ashley only; they never go in the repo or a chat.
+GitHub tokens are pasted by Ashley only; they never go in the repo or a chat. The healthchecks ping URL only sends verdicts, so it is set like any other setting (repo secret `HC_PING_URL`, set 16 Dec 2026), but never committed.
 
 | What | Steps |
 |---|---|

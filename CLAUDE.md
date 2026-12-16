@@ -23,7 +23,7 @@ Tracks prices for 21 hotel options (Tokyo, Osaka, Kyoto; 2 adults, 1 child aged 
 - **Ruled out already** (see the journal): batching via GraphQL aliases (returns the first hotel's results for all) and JSON-array bodies (HTTP 400).
 - Copy prices exactly, pence included. Never round or estimate.
 - Commit on a branch. Ashley pushes and merges. No `Co-Authored-By` trailer.
-- Never handle the GitHub dispatch tokens or the healthchecks ping URL. Ashley creates them and pastes them into Cloudflare, Apps Script and the repo secret directly.
+- Never handle the GitHub dispatch tokens. Ashley creates them and pastes them into Cloudflare and Apps Script directly. The healthchecks ping URL is not an account credential (it only sends verdicts); Claude may set it as the `HC_PING_URL` secret.
 - Claude cloud tasks cannot start GitHub runs: their network blocks api.github.com (16 Dec 2026: HTTP 415, then 403; the token was never used).
 
 ## Outside this repo
