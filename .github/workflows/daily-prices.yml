@@ -8,22 +8,24 @@ run-name: ${{ github.event_name == 'schedule' && 'Daily prices · schedule' || f
 #   - Google Hotels via SerpApi (serpapi_check.py): four days after the last check, plus a rescue on any day
 #     Booking.com showed a robot check on every attempt (inside the free 250 searches a month)
 #
-# How it is started: run_daily.sh starts it by hand ("workflow_dispatch") just before the 07:00 UK
-# read and waits for it to finish. The schedules below, every four hours round the clock, are the
-# safety net and the retry slots: GitHub starts them late (05:30 UTC runs started 13:30-21:00 UTC in
-# Nov-Dec 2026), which does not matter for retries.
+# How it is started (redundancy, see docs/redundancy.md): every hour at :17 (GitHub's schedule, which
+# can start late or drop a slot), a retry run queued after every robot check (it waits three hours in
+# the retry-wait environment, using no runner time), the watchdog workflow (watchdog.yml, hourly at
+# :47), and two outside schedulers (Cloudflare and Google Apps Script) that start a run when a try is
+# due. Any of them alone keeps the day going.
 #
 # Every run does whatever today (UK date) still needs, so a late or extra run is harmless and a run
 # with nothing to do finishes in seconds:
 #   - Booking.com: asks only about options with no answer today (robot check, error, or not yet
-#     asked). At most five attempts a day, at least three hours apart, so they spread across the
+#     asked). At most eight attempts a day, at least three hours apart, so they spread across the
 #     day: robot checks come in spells and a retry minutes later meets the same one. The "force"
 #     tick box ignores both limits. Each attempt is logged in data/booking_requests.jsonl.
 #   - SerpApi: runs after Booking.com, so the attempt that uses the day's last try can be rescued
 #     in the same run. Skipped if today is already checked ("serpapi" tick box forces a check).
 #
 # The run is marked FAILED (GitHub e-mails a notice) only when a day is really lost or broken:
-# Booking.com blocked on every attempt and the SerpApi rescue priced fewer than 18 of 21,
+# Booking.com blocked on every attempt (even when Google Hotels filled the day), the tests failed or
+# the script crashed (the run then used the last-good code, tag last-good),
 # fewer than 18 priced for any other reason, an option shows an error or drops out of Booking.com's
 # search ("not listed") on its first day, the file is not today's, or a job crashed. A robot check with attempts left, a rescued day, and a standing
 # problem (the same unpriced status as yesterday) are warnings. A run that asked nothing passes quietly.
@@ -32,7 +34,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: "Ask Booking.com now, even within three hours of the last attempt or with today's five attempts used up"
+        description: "Ask Booking.com now, even within three hours of the last attempt or with today's eight attempts used up"
         type: boolean
         default: false
       serpapi:
@@ -40,27 +42,40 @@ on:
         type: boolean
         default: false
       source:
-        description: "Who started it: cloud-0625 (Claude cloud task), mac (run_daily.sh) or manual"
+        description: "Who started it: manual, mac (run_daily.sh), retry (after a robot check), watchdog, cloudflare or apps-script"
         type: string
         default: manual
   schedule:
-    - cron: "30 1,5,9,13,17,21 * * *"   # safety net and retry slots, every four hours; see above
+    - cron: "17 * * * *"   # every hour, off the busy :00/:30; a run with nothing due finishes in seconds
 
 permissions:
   contents: read   # least privilege: only the check job, which commits the data, can write
 
-concurrency:
-  group: booking   # shared with booking-test.yml: never two runs asking Booking.com at once
-  cancel-in-progress: false
-
 jobs:
+  wait:
+    # A retry run (queued by a run that met a robot check) waits here: the retry-wait environment has a
+    # three-hour wait timer, and waiting uses no runner time. Every other run skips this job.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.source == 'retry' }}
+    runs-on: ubuntu-latest
+    environment: retry-wait
+    steps:
+      - run: echo "Waited three hours after a robot check; trying again"
+
   check:
+    needs: wait
+    if: ${{ !cancelled() && needs.wait.result != 'failure' }}   # runs when wait succeeded or was skipped
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # On the job, not the workflow, so a retry waiting its three hours never holds the lock.
+    concurrency:
+      group: booking   # shared with booking-test.yml: never two runs asking Booking.com at once
+      cancel-in-progress: false
     permissions:
-      contents: write
+      contents: write   # commit the data and move the last-good tag
+      actions: write    # queue the retry run
     outputs:
-      acted: ${{ steps.prices.outputs.acted }}
+      acted: ${{ steps.prices.outputs.acted || steps.prices_lkg.outputs.acted }}
+      fallback: ${{ steps.lkg.outputs.used || steps.prices_lkg.outcome == 'success' && 'crash' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,16 +84,40 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python tests/test_booking.py > /dev/null && python tests/test_serpapi.py
+      - name: Tests
+        id: tests
+        continue-on-error: true   # a failing test falls back to the last-good code instead of losing the day
+        run: python tests/test_booking.py > /dev/null && python tests/test_serpapi.py
+      - name: Tests failed - use the last-good code
+        id: lkg
+        if: ${{ steps.tests.outcome == 'failure' }}
+        continue-on-error: true   # no last-good tag yet: carry on with the current code rather than lose the day
+        run: |
+          git fetch --depth=1 origin tag last-good || { echo "no last-good tag yet"; exit 1; }
+          git checkout last-good -- booking_check.py serpapi_check.py hotels.py hotels.json requirements.txt
+          pip install -r requirements.txt
+          echo "used=tests $(git rev-parse --short last-good)" >> "$GITHUB_OUTPUT"
       - name: Booking.com prices (whatever today still needs)
         id: prices
+        continue-on-error: true   # only a crash fails here (a robot check exits 0); see the next step
         env:
           FORCE: ${{ inputs.force }}
         run: |
           if [ "$FORCE" = "true" ]; then python -u booking_check.py --write --force
           else python -u booking_check.py --write; fi
+      - name: Script crashed - try again with the last-good code
+        id: prices_lkg
+        if: ${{ steps.prices.outcome == 'failure' && steps.lkg.outcome != 'success' }}
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          git fetch --depth=1 origin tag last-good || { echo "no last-good tag yet"; exit 1; }
+          git checkout last-good -- booking_check.py serpapi_check.py hotels.py hotels.json requirements.txt
+          pip install -r requirements.txt
+          if [ "$FORCE" = "true" ]; then python -u booking_check.py --write --force
+          else python -u booking_check.py --write; fi
       - name: Google Hotels prices (SerpApi, 4 days after the last check, or rescue)
-        if: ${{ !cancelled() && steps.prices.outcome != 'skipped' }}   # after Booking.com, even if it failed
+        if: ${{ !cancelled() }}   # after Booking.com, even if it failed
         continue-on-error: true
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
@@ -94,6 +133,25 @@ jobs:
           git commit -m "Prices $(TZ=Europe/London date +%F)"
           git pull --rebase origin main
           git push
+      - name: Mark this code as last-good
+        # tests passed and the script asked Booking.com without crashing (a robot check still counts)
+        if: ${{ steps.tests.outcome == 'success' && steps.prices.outcome == 'success' && steps.prices.outputs.acted == 'true' }}
+        run: git tag -f last-good HEAD && git push -f origin refs/tags/last-good
+      - name: Robot check - queue a retry in three hours
+        if: ${{ !cancelled() && (steps.prices.outputs.blocked == 'true' || steps.prices_lkg.outputs.blocked == 'true') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          left=$(python -c "import json; d=json.load(open('data/booking_latest.json')); print(d.get('max_attempts', 8) - d.get('attempts', 0))")
+          if [ "$left" -gt 0 ]; then
+            gh workflow run daily-prices.yml --ref main -f source=retry
+            echo "Retry queued: it waits three hours, then tries again ($left attempt(s) left today)"
+          else
+            echo "No attempts left today; no retry queued"
+          fi
+      - name: Fail the job if the script never ran
+        if: ${{ steps.prices.outcome == 'failure' && steps.prices_lkg.outcome != 'success' }}
+        run: exit 1
 
   report:
     needs: check
@@ -108,6 +166,7 @@ jobs:
         env:
           CHECK_RESULT: ${{ needs.check.result }}
           ACTED: ${{ needs.check.outputs.acted }}
+          FALLBACK: ${{ needs.check.outputs.fallback }}
         run: |
           python - <<'EOF'
           import json, os, sys
@@ -115,10 +174,16 @@ jobs:
           from zoneinfo import ZoneInfo
           problems, warnings = [], []
           check, acted = os.environ["CHECK_RESULT"], os.environ["ACTED"] == "true"
-          if check != "success":
+          if check == "cancelled":
+              warnings.append("check job cancelled (usually a newer run took its place in the queue)")
+          elif check == "skipped":
+              pass   # a retry whose wait was cancelled; nothing ran
+          elif check != "success":
               problems.append(f"check job: {check}")
+          if os.environ.get("FALLBACK"):
+              problems.append(f"new code failed ({os.environ['FALLBACK']}); this run used the last-good code. Fix it today")
           d = json.load(open("data/booking_latest.json"))
-          MAX_ATTEMPTS = d.get("max_attempts", 3)   # written by booking_check.py
+          MAX_ATTEMPTS = d.get("max_attempts", 8)   # written by booking_check.py
           rs = d["results"]
           priced = [r for r in rs if r["status"] in ("ok", "non-refundable only")]
           today = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
@@ -137,10 +202,10 @@ jobs:
               if any(r["status"] == "robot check" for r in rs):
                   if attempts < MAX_ATTEMPTS:
                       warnings.append(f"Booking.com showed a robot check (attempt {attempts} of {MAX_ATTEMPTS} today); "
-                                      "the next scheduled run at least three hours later tries again")
+                                      "a retry is queued for three hours later")
                   elif len(rescued) >= 18:
-                      warnings.append(f"Booking.com showed a robot check on all {attempts} attempts today; "
-                                      f"Google Hotels' Booking.com price saved for {len(rescued)} of 21 instead")
+                      problems.append(f"Booking.com showed a robot check on all {attempts} attempts today: no "
+                                      f"Booking.com prices. Google Hotels' Booking.com price saved for {len(rescued)} of 21 instead")
                   else:
                       problems.append(f"Booking.com showed a robot check on all {attempts} attempts today and the "
                                       f"Google Hotels rescue priced only {len(rescued)} of 21")

@@ -1,0 +1,56 @@
+name: Watchdog
+# Redundancy layer (see docs/redundancy.md): a separate workflow with its own schedule, so if the daily
+# workflow's schedule stops firing (15 Dec 2026: a new workflow got no scheduled runs all day) this one
+# still starts it. It never asks Booking.com anything itself.
+#   - keeps the daily workflow switched on (GitHub switches off schedules after 60 days without commits)
+#   - starts the daily workflow when a Booking.com try is due (booking_check.py --due)
+#   - from 13:00 UK, every run sends the day's verdict to healthchecks.io (secret HC_PING_URL): "priced"
+#     or "fail". healthchecks e-mails and notifies the phone when it turns to "fail", again when it
+#     recovers, and if no verdict arrives for a day (every sender down).
+run-name: Watchdog
+
+on:
+  schedule:
+    - cron: "47 * * * *"   # every hour, 30 minutes after the daily workflow's own slot
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # switch the daily workflow on and start it
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Keep the daily workflow switched on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily-prices.yml/enable"
+      - name: Is a Booking.com try due?
+        id: due
+        run: python booking_check.py --due
+      - name: Start the daily workflow
+        if: ${{ steps.due.outputs.due == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run daily-prices.yml --ref main -f source=watchdog
+      - name: Daily verdict to healthchecks.io (from 13:00 UK)
+        env:
+          HC_PING_URL: ${{ secrets.HC_PING_URL }}
+          PRICED: ${{ steps.due.outputs.priced }}
+        run: |
+          [ "$(TZ=Europe/London date +%H)" -ge 13 ] || { echo "verdicts start at 13:00 UK"; exit 0; }
+          [ -n "$HC_PING_URL" ] || { echo "HC_PING_URL not set"; exit 0; }
+          if [ "${PRICED:-0}" -ge 18 ]; then
+            curl -fsS -m 10 --retry 3 -o /dev/null --data-raw "Booking.com: $PRICED of 21 priced today" "$HC_PING_URL"
+          else
+            curl -fsS -m 10 --retry 3 -o /dev/null --data-raw "Booking.com: only ${PRICED:-0} of 21 priced by 13:00 UK" "$HC_PING_URL/fail"
+          fi

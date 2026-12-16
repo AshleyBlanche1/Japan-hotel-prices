@@ -6,10 +6,12 @@ Tracks prices for 21 hotel options (Tokyo, Osaka, Kyoto; 2 adults, 1 child aged 
 
 | File | What it does |
 |---|---|
-| `booking_check.py` | Booking.com prices: POST to `/dml/graphql`, no cookies. Up to `MAX_ATTEMPTS` (5) a day, at least `MIN_GAP` (3 h) apart; `--force` ignores both. `--block-report` summarises robot checks |
+| `booking_check.py` | Booking.com prices: POST to `/dml/graphql`, no cookies. Up to `MAX_ATTEMPTS` (8) a day, at least `MIN_GAP` (3 h) apart; `--force` ignores both. `--due` says whether a try is due (the watchdogs use it). `--block-report` summarises robot checks |
 | `serpapi_check.py` | Google Hotels via SerpApi: routine every `CHECK_EVERY` (4) days after the last check, plus a rescue when Booking.com is blocked on every attempt. Free tier: 250 searches a month |
 | `hotels.json`, `hotels.py` | The 21 options: dates, Booking.com slug, SerpApi ids |
-| `.github/workflows/daily-prices.yml` | Cron `30 1,5,9,13,17,21 * * *` UTC: tests → Booking.com → SerpApi → commit; `report` job e-mails on failure. Manual inputs: force, serpapi, source |
+| `.github/workflows/daily-prices.yml` | Cron `17 * * * *` UTC: tests (last-good code if they fail) → Booking.com → SerpApi → commit → retry queued after a robot check (`retry-wait` environment, 3 h timer); `report` job e-mails on failure. Manual inputs: force, serpapi, source |
+| `.github/workflows/watchdog.yml` | Cron `47 * * * *`: keeps the daily workflow on, starts it when a try is due, sends the healthchecks verdict from 13:00 UK |
+| `ops/` | The outside watchdogs: `cloudflare-watchdog.js` (Cloudflare Worker) and `apps-script-watchdog.gs` (Google Apps Script). Deployed by hand; see `docs/redundancy.md` |
 | `run_daily.sh` | Starts the workflow from the Mac; `--local` runs the Booking.com check from home and pushes (main only, clean tree) |
 | `data/` | `booking_latest.json` (today), `booking_prices.jsonl` (history), `booking_requests.jsonl` (one line per attempt), `serpapi_*` |
 | `docs/github-actions-test.md` | Journal: what was tried, what was ruled out, and why |
@@ -21,9 +23,10 @@ Tracks prices for 21 hotel options (Tokyo, Osaka, Kyoto; 2 adults, 1 child aged 
 - **Ruled out already** (see the journal): batching via GraphQL aliases (returns the first hotel's results for all) and JSON-array bodies (HTTP 400).
 - Copy prices exactly, pence included. Never round or estimate.
 - Commit on a branch. Ashley pushes and merges. No `Co-Authored-By` trailer.
-- Never handle the GitHub dispatch token. Ashley creates it and pastes it into the claude.ai task directly.
+- Never handle the GitHub dispatch tokens or the healthchecks ping URL. Ashley creates them and pastes them into Cloudflare, Apps Script and the repo secret directly.
+- Claude cloud tasks cannot start GitHub runs: their network blocks api.github.com (16 Dec 2026: HTTP 415, then 403; the token was never used).
 
 ## Outside this repo
 
 - Dashboard: claude.ai artifact `020b1de6-e42f-4ea1-be52-5221b12138ad` (datasets `hotels`, `prices`). It reads priced rows only.
-- Cloud tasks: hourly sync (07:52, 10:52, 14:52, 18:52, 22:52 UK) copies `booking_latest.json` into the dashboard; the 07:00 task sends the morning summary; the 06:25 task starts the workflow with the dispatch token.
+- Cloud tasks: hourly sync (07:52, 10:52, 14:52, 18:52, 22:52 UK) copies `booking_latest.json` into the dashboard; the 07:00 task sends the morning summary and warns when today has no Booking.com prices. Outside watchdogs: Cloudflare Worker and Google Apps Script (`ops/`); alerts: healthchecks.io. See `docs/redundancy.md`.
