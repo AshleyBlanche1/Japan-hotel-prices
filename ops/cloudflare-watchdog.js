@@ -7,7 +7,8 @@
 //
 // Secrets and variables (Settings > Variables and secrets), pasted by Ashley, never in this file:
 //   GITHUB_TOKEN  fine-grained token: this repo only, Actions read and write (Metadata read)
-//   HC_PING_URL   optional: the healthchecks.io ping URL for "Booking.com priced today"
+//   HC_PING_URL   optional: the healthchecks.io ping URL for "Booking.com priced today" (from 13:00 UK)
+//   HC_TRY_PING_URL optional: the healthchecks.io ping URL for "a Booking.com try happened today" (from 06:00 UK)
 //
 // It never asks Booking.com anything: it only reads the public data file and asks GitHub to start
 // the workflow, whose own rules (eight tries a day, three hours apart) decide what happens.
@@ -28,17 +29,17 @@ const ukHour = (d = new Date()) =>
 // used up, or the last attempt was under three hours ago.
 export function todayStatus(doc, now = new Date()) {
   const today = ukDate(now);
-  if (!doc || doc.date !== today) return { due: true, priced: 0, reason: "no Booking.com file for today yet" };
+  if (!doc || doc.date !== today) return { due: true, priced: 0, tried: false, reason: "no Booking.com file for today yet" };
   const rs = doc.results || [];
   const todo = rs.filter((r) => r.status === "robot check" || String(r.status || "").startsWith("error")).length
     + Math.max(0, 21 - rs.length);
   const priced = rs.filter((r) => PRICED.includes(r.status)).length;
   const attempts = doc.attempts ?? 1, max = doc.max_attempts ?? 8;
   const last = Date.parse(doc.checked_at || "");
-  if (todo === 0) return { due: false, priced, reason: "today is complete" };
-  if (attempts >= max) return { due: false, priced, reason: "all " + attempts + " attempts used today" };
-  if (last && now - last < GAP_MS) return { due: false, priced, reason: "last attempt under three hours ago" };
-  return { due: true, priced, reason: todo + " option(s) still to ask, attempt " + (attempts + 1) + " of " + max };
+  if (todo === 0) return { due: false, priced, tried: true, reason: "today is complete" };
+  if (attempts >= max) return { due: false, priced, tried: true, reason: "all " + attempts + " attempts used today" };
+  if (last && now - last < GAP_MS) return { due: false, priced, tried: true, reason: "last attempt under three hours ago" };
+  return { due: true, priced, tried: true, reason: todo + " option(s) still to ask, attempt " + (attempts + 1) + " of " + max };
 }
 
 function gh(env, path, method, body) {
@@ -63,6 +64,12 @@ async function tick(env, cron) {
   if (st.due) {
     const r = await gh(env, "daily-prices.yml/dispatches", "POST", { ref: "main", inputs: { source: SOURCE } });
     log.push("start run: HTTP " + r.status + (r.status === 204 ? " (started)" : ""));
+  }
+  if (env.HC_TRY_PING_URL && ukHour() >= 6) {
+    await fetch(st.tried ? env.HC_TRY_PING_URL : env.HC_TRY_PING_URL + "/fail", {
+      method: "POST", body: st.tried ? "Booking.com: tried today (" + SOURCE + ")"
+                                     : "Booking.com: no try has happened today yet (" + SOURCE + ")" });
+    log.push("morning check: " + (st.tried ? "tried" : "fail"));
   }
   if (env.HC_PING_URL && ukHour() >= 13) {
     const ok = st.priced >= 18;
@@ -91,7 +98,8 @@ export default {
       const res = await fetch(RAW + "?t=" + Date.now());
       const st = todayStatus(res.ok ? await res.json() : null);
       return new Response(JSON.stringify({ ...st, token_set: Boolean(env.GITHUB_TOKEN),
-                                           healthchecks_set: Boolean(env.HC_PING_URL) }, null, 1) + "\n");
+                                           healthchecks_set: Boolean(env.HC_PING_URL),
+                                           try_check_set: Boolean(env.HC_TRY_PING_URL) }, null, 1) + "\n");
     }
     return new Response("Japan hotel prices watchdog. /status, /reach\n");
   },
