@@ -77,10 +77,10 @@ jobs:
       acted: ${{ steps.prices.outputs.acted || steps.prices_lkg.outputs.acted }}
       fallback: ${{ steps.lkg.outputs.used || steps.prices_lkg.outcome == 'success' && 'crash' || '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
@@ -157,11 +157,23 @@ jobs:
     needs: check
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      # 19 Dec 2026: GitHub's git server stalled and this download used up the job's whole time limit,
+      # so the job was cancelled and no report ran. Each try now has 2 minutes, with one more try if it stalls.
+      - name: Get the latest data
+        id: data
+        uses: actions/checkout@v7
+        timeout-minutes: 2
+        continue-on-error: true
         with:
           ref: main   # the latest committed file
+      - name: Get the latest data (second try)
+        if: ${{ steps.data.outcome != 'success' }}
+        uses: actions/checkout@v7
+        timeout-minutes: 2
+        with:
+          ref: main
       - name: Flag problems
         env:
           CHECK_RESULT: ${{ needs.check.result }}
