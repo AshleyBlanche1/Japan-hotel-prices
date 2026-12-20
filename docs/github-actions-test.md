@@ -171,3 +171,14 @@ little. Anything needing a home device or another service would add more than it
 
 Estimated from 32 days (88% priced first time, about two in three retries succeeding): about 99% of
 days get Booking.com's own prices automatically, and the home command covers the rest.
+
+## 19 Dec 2026: report job cancelled by a stalled download
+
+The 00:22 run (started by the Apps Script watchdog) priced 21 of 21 and committed them, but its `report` job was
+cancelled: `actions/checkout` hung fetching from GitHub (a `git-remote-https` process stuck) until the job's
+5-minute limit. No report ran for that run, and GitHub sends no e-mail for a cancelled run.
+
+| Change | Why |
+|---|---|
+| The report's download has 2 minutes per try, with a second try if the first stalls; job limit 8 minutes | A stalled download no longer uses up the whole job, so the report still runs. Two failed tries fail the run, so GitHub e-mails |
+| `actions/checkout`, `setup-python` and `upload-artifact` moved to v7 | GitHub warned that v4/v5 run on Node.js 20, which it is retiring; v7 runs on Node.js 24. Checked: no v5-v7 breaking change affects these workflows (Python 3.12 still supported, `git push` still works with checkout's credentials, the removed `pip-install` input was never used) |
