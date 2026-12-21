@@ -198,4 +198,4 @@ in `hotels.json`, so they showed "Not tracked". They are now added, Booking.com 
 
 A run grows from about 28 requests (about 7 minutes) to about 44 (about 11 minutes); the check job's limit is 25.
 The first run after the merge asks only the 12 new options, keeping the day's 21 prices.
-The Apps Script watchdog (deployed by hand) still treats 18 priced as a good day and says "of 21" in its log: it works unchanged.
+Correction, the same day: both outside watchdogs (Cloudflare and Apps Script, deployed by hand) had 21 written in. On the merge day they saw the 21-row file as complete, so they would not start the run for the 12 new options (the next day was unaffected: no file yet means a try is due). They now read the number of options from `hotels.json` on main each hour (33 if that read fails) and judge a good day as all but 3 priced, so adding a hotel no longer needs them re-pasted. Ashley re-pastes them once for this change.
