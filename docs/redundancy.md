@@ -23,7 +23,7 @@ and GitHub showed the token as never used).
 | 3 | Up to eight tries a day, three hours apart | A robot-check spell lasting into the afternoon | `booking_check.py` (`MAX_ATTEMPTS`, `MIN_GAP`) |
 | 4 | Cloudflare Worker: hourly, starts a run when a try is due; at 06:25 UTC switches both workflows on first | GitHub's schedule failing entirely (15 Dec) | `ops/cloudflare-watchdog.js` |
 | 5 | Google Hotels rescue when every Booking.com try is blocked | A day with no Booking.com answer still gets prices | `serpapi_check.py` |
-| 6 | healthchecks.io verdict: from 13:00 UK each watchdog sends "priced" (18+ of 21 from Booking.com) or "fail". healthchecks e-mails and notifies the phone on "fail", on recovery, and when no verdict arrives for a day | Silence: a day when nothing ran, so nothing reported | `watchdog.yml`, both outside watchdogs |
+| 6 | healthchecks.io verdict: from 13:00 UK each watchdog sends "priced" (all but 3 options from Booking.com: 30+ of 33) or "fail". healthchecks e-mails and notifies the phone on "fail", on recovery, and when no verdict arrives for a day | Silence: a day when nothing ran, so nothing reported | `watchdog.yml`, both outside watchdogs |
 | 7 | GitHub failure e-mail for **every blocked try** (with the time the next try is due), when every try was blocked (even if Google Hotels filled the day), or when new code failed | Each failed run, as it happens | `daily-prices.yml` report job |
 | 8 | Watchdog workflow, hourly at :47: starts the daily workflow when a try is due | The daily workflow's own schedule stopping | `watchdog.yml` |
 | 9 | Google Apps Script: hourly, the same as layer 4 from another company, with its own token | Cloudflare down, or its token revoked | `ops/apps-script-watchdog.gs` |

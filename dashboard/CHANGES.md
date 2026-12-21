@@ -1,5 +1,44 @@
 # Dashboard changes
 
+## 21 Dec 2026: record of page changes made outside this repo (dashboard versions 50–140)
+
+These page changes were made on the dashboard directly, not through this repo. The code below is copied from `files/index.html` at version 140 (17:33 UTC, 21 Dec), so it is what the page runs now. It was copied by hand and syntax-checked, not compared byte for byte.
+
+**Spreadsheet column and pairing** (`spreadsheet-column/`)
+
+- New dataset `sheet` (store `data/sheet/prices`): each hotel's price from the Japan 2027 spreadsheet on 21 Dec, in £ and ¥, where it is booked and its cancel-by date. Its rows are in the dashboard's store, not in this repo.
+- New calc `hotels_all`: the tracked hotels, each paired one to one with its spreadsheet row in the same stay by the distinctive words of the name ("The Strings" counts as InterContinental Tokyo Shinagawa). Each spreadsheet hotel with no tracked match is added as `sheet-<id>` with `from_sheet: true`, so it appears as "Not tracked". Since the 12 hotels were added on 21 Dec (entry below), they pair with their spreadsheet rows and show "No price" instead (seen on the page that evening).
+- Every calc and drawing that read `hotels` now reads `hotels_all`: the `daily`, `feed_daily`, `hotel_latest`, `stays`, `kpis` and `matrix` calcs, `model()`, and the `data-source` attributes. `prices-by-day/card.html` is updated to match.
+- The "Every hotel" table gained YOUR SHEET (what you booked; green when it is cheaper than Booking.com) and VS BOOKED (Booking.com today against your booking). CHEAPEST TODAY now includes your booking. Spreadsheet-only hotels show "Not tracked".
+- Version 140: each stay in the table is sorted by CHEAPEST TODAY, lowest first; hotels with no price go last.
+
+| File | Where it is in `files/index.html` |
+|---|---|
+| `spreadsheet-column/hotels_all.js` | Top of the first `<script>`, before `dash.calc('daily', ...)` |
+| `spreadsheet-column/matrix-calc.js` | `dash.calc('matrix', ...)`, replacing the earlier version |
+| `spreadsheet-column/table.html` | `<section class="card board" id="drill-down">`, replacing the earlier version |
+| `spreadsheet-column/matrix-draw.js` | `dash.draw('matrix', ...)`, replacing the earlier version |
+
+**♥ ★ ◆ trips** (`trip-picks/`)
+
+- Each reader can mark one hotel per stay with ♥, ★ or ◆, from the table or the hotel card. A card "Your trip with the hotels you picked" totals each trip at each hotel's cheapest price today, or the booked price if cheaper.
+- Picks are saved per reader in dataset `favs` (store `data/users/<id>/favs`). If a save fails, the pick is undone and "That pick wasn't saved" shows.
+
+| File | Where it is in `files/index.html` |
+|---|---|
+| `trip-picks/picks.css` | After the `td.pr.win` rule in the `/* matrix */` styles |
+| `trip-picks/picks-card.html` | `<article class="card picks" id="picks">` in the stay section's left column |
+| `trip-picks/favs.js` | Inside `window.jp`, after `rows` |
+| `trip-picks/fav_trips.js` | Last calc in the first `<script>` |
+| `trip-picks/fav-draws.js` | After `dash.draw('rank', ...)` |
+
+One-line changes elsewhere:
+
+- `window.jp` also returns `FAV, favs, isFav, favButtons`.
+- `NAMES` (the drawings `redraw()` repeats) also lists `'fav-total', 'fav-hotels', 'fav-note'`.
+- The `rank` list shows a hotel's ♥ ★ ◆ after its name (`fvb` span).
+- The hotel card (`focus`) has a row of ♥ ★ ◆ buttons labelled "Add to a trip" (`fvrow`).
+
 ## 21 Dec 2026: 12 hotels tracked instead of "Not tracked" (dataset `hotels`, version 4)
 
 The table had started listing every hotel in the Japan 2027 spreadsheet, and 12 that the daily check did not ask about showed "Not tracked". They are now in the daily Booking.com check (see `hotels.json` at the top of the repo), and the dashboard's own hotel list has the same 12 rows, so their prices show once the check has run. Until then they show "No price".
@@ -14,7 +53,7 @@ The table had started listing every hotel in the Japan 2027 spreadsheet, and 12 
 
 The new rows take where booked, cancel-by date (2027) and 5-star from the spreadsheet on 21 Dec. The Prince Park Tower Tokyo 19–21 Aug copies the Genius 15% of the same hotel's 8–12 Aug row. No Google Hotels prices for the 12.
 
-Not recorded here: the page changes made between dashboard versions 49 and 139 (spreadsheet column, ♥ ★ ◆ trips, `hotels_all`) were made outside this repo.
+The page changes made between dashboard versions 49 and 140 (spreadsheet column, ♥ ★ ◆ trips, `hotels_all`) are recorded in the entry above.
 
 ## 16 Dec 2026: "Prices by day" replaces "Price over time" (dashboard versions 42–49)
 

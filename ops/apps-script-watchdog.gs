@@ -13,6 +13,8 @@
 
 var REPO = 'AshleyBlanche1/Japan-hotel-prices';
 var RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/data/booking_latest.json';
+var HOTELS_RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/hotels.json';
+var TOTAL_FALLBACK = 33; // used only if hotels.json cannot be read
 var API = 'https://api.github.com/repos/' + REPO + '/actions/workflows';
 var SOURCE = 'apps-script';
 var GAP_MS = 3 * 3600 * 1000;
@@ -25,21 +27,33 @@ function install() {
   Logger.log('Installed: tick() every hour');
 }
 
-/** Same rules as booking_check.today_status(). */
-function todayStatus(doc, now) {
+/** Same rules as booking_check.today_status(). total = number of options in hotels.json. */
+function todayStatus(doc, now, total) {
   now = now || new Date();
+  total = total || TOTAL_FALLBACK;
   var today = Utilities.formatDate(now, 'Europe/London', 'yyyy-MM-dd');
-  if (!doc || doc.date !== today) return { due: true, priced: 0, tried: false, reason: 'no Booking.com file for today yet' };
+  if (!doc || doc.date !== today) return { due: true, priced: 0, total: total, tried: false, reason: 'no Booking.com file for today yet' };
   var rs = doc.results || [];
   var todo = rs.filter(function (r) { return r.status === 'robot check' || String(r.status || '').indexOf('error') === 0; }).length
-    + Math.max(0, 21 - rs.length);
+    + Math.max(0, total - rs.length);
   var priced = rs.filter(function (r) { return PRICED.indexOf(r.status) >= 0; }).length;
   var attempts = doc.attempts == null ? 1 : doc.attempts, max = doc.max_attempts == null ? 8 : doc.max_attempts;
   var last = Date.parse(doc.checked_at || '');
-  if (todo === 0) return { due: false, priced: priced, tried: true, reason: 'today is complete' };
-  if (attempts >= max) return { due: false, priced: priced, tried: true, reason: 'all ' + attempts + ' attempts used today' };
-  if (last && now - last < GAP_MS) return { due: false, priced: priced, tried: true, reason: 'last attempt under three hours ago' };
-  return { due: true, priced: priced, tried: true, reason: todo + ' option(s) still to ask, attempt ' + (attempts + 1) + ' of ' + max };
+  if (todo === 0) return { due: false, priced: priced, total: total, tried: true, reason: 'today is complete' };
+  if (attempts >= max) return { due: false, priced: priced, total: total, tried: true, reason: 'all ' + attempts + ' attempts used today' };
+  if (last && now - last < GAP_MS) return { due: false, priced: priced, total: total, tried: true, reason: 'last attempt under three hours ago' };
+  return { due: true, priced: priced, total: total, tried: true, reason: todo + ' option(s) still to ask, attempt ' + (attempts + 1) + ' of ' + max };
+}
+
+/** How many options the run asks for, from hotels.json on main (TOTAL_FALLBACK if it cannot be read). */
+function hotelTotal_() {
+  try {
+    var r = UrlFetchApp.fetch(HOTELS_RAW + '?t=' + Date.now(), { muteHttpExceptions: true });
+    var n = r.getResponseCode() === 200 ? (JSON.parse(r.getContentText()).options || []).length : 0;
+    return n > 0 ? n : TOTAL_FALLBACK;
+  } catch (e) {
+    return TOTAL_FALLBACK;
+  }
 }
 
 function gh_(path, method, body, token) {
@@ -62,8 +76,8 @@ function tick() {
     });
   }
   var res = UrlFetchApp.fetch(RAW + '?t=' + Date.now(), { muteHttpExceptions: true });
-  var st = todayStatus(res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : null);
-  log.push('due=' + st.due + ': ' + st.reason + ' (' + st.priced + ' of 21 priced)');
+  var st = todayStatus(res.getResponseCode() === 200 ? JSON.parse(res.getContentText()) : null, new Date(), hotelTotal_());
+  log.push('due=' + st.due + ': ' + st.reason + ' (' + st.priced + ' of ' + st.total + ' priced)');
   if (st.due) {
     var code = gh_('daily-prices.yml/dispatches', 'post', { ref: 'main', inputs: { source: SOURCE } }, token).getResponseCode();
     log.push('start run: HTTP ' + code + (code === 204 ? ' (started)' : ''));
@@ -74,9 +88,9 @@ function tick() {
     log.push('morning check: ' + (st.tried ? 'tried' : 'fail'));
   }
   if (hc && hour >= 13) {
-    var ok = st.priced >= 18;
+    var ok = st.priced >= st.total - 3;
     UrlFetchApp.fetch(ok ? hc : hc + '/fail', { method: 'post', muteHttpExceptions: true,
-      payload: 'Booking.com: ' + st.priced + ' of 21 priced today (' + SOURCE + ')' });
+      payload: 'Booking.com: ' + st.priced + ' of ' + st.total + ' priced today (' + SOURCE + ')' });
     log.push('verdict: ' + (ok ? 'priced' : 'fail'));
   }
   Logger.log(log.join('; '));

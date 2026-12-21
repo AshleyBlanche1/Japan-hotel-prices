@@ -15,6 +15,8 @@
 
 const REPO = "AshleyBlanche1/Japan-hotel-prices";
 const RAW = "https://raw.githubusercontent.com/" + REPO + "/main/data/booking_latest.json";
+const HOTELS_RAW = "https://raw.githubusercontent.com/" + REPO + "/main/hotels.json";
+const TOTAL_FALLBACK = 33; // used only if hotels.json cannot be read
 const API = "https://api.github.com/repos/" + REPO + "/actions/workflows";
 const SOURCE = "cloudflare";
 const GAP_MS = 3 * 3600 * 1000;
@@ -26,20 +28,31 @@ const ukHour = (d = new Date()) =>
   Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", hourCycle: "h23" }).format(d));
 
 // Same rules as booking_check.today_status(): due unless today is complete, today's attempts are
-// used up, or the last attempt was under three hours ago.
-export function todayStatus(doc, now = new Date()) {
+// used up, or the last attempt was under three hours ago. total = number of options in hotels.json.
+export function todayStatus(doc, now = new Date(), total = TOTAL_FALLBACK) {
   const today = ukDate(now);
-  if (!doc || doc.date !== today) return { due: true, priced: 0, tried: false, reason: "no Booking.com file for today yet" };
+  if (!doc || doc.date !== today) return { due: true, priced: 0, total, tried: false, reason: "no Booking.com file for today yet" };
   const rs = doc.results || [];
   const todo = rs.filter((r) => r.status === "robot check" || String(r.status || "").startsWith("error")).length
-    + Math.max(0, 21 - rs.length);
+    + Math.max(0, total - rs.length);
   const priced = rs.filter((r) => PRICED.includes(r.status)).length;
   const attempts = doc.attempts ?? 1, max = doc.max_attempts ?? 8;
   const last = Date.parse(doc.checked_at || "");
-  if (todo === 0) return { due: false, priced, tried: true, reason: "today is complete" };
-  if (attempts >= max) return { due: false, priced, tried: true, reason: "all " + attempts + " attempts used today" };
-  if (last && now - last < GAP_MS) return { due: false, priced, tried: true, reason: "last attempt under three hours ago" };
-  return { due: true, priced, tried: true, reason: todo + " option(s) still to ask, attempt " + (attempts + 1) + " of " + max };
+  if (todo === 0) return { due: false, priced, total, tried: true, reason: "today is complete" };
+  if (attempts >= max) return { due: false, priced, total, tried: true, reason: "all " + attempts + " attempts used today" };
+  if (last && now - last < GAP_MS) return { due: false, priced, total, tried: true, reason: "last attempt under three hours ago" };
+  return { due: true, priced, total, tried: true, reason: todo + " option(s) still to ask, attempt " + (attempts + 1) + " of " + max };
+}
+
+// How many options the run asks for, from hotels.json on main (TOTAL_FALLBACK if it cannot be read).
+async function hotelTotal() {
+  try {
+    const r = await fetch(HOTELS_RAW + "?t=" + Date.now(), { cf: { cacheTtl: 0 } });
+    const n = r.ok ? ((await r.json()).options || []).length : 0;
+    return n > 0 ? n : TOTAL_FALLBACK;
+  } catch (e) {
+    return TOTAL_FALLBACK;
+  }
 }
 
 function gh(env, path, method, body) {
@@ -59,8 +72,8 @@ async function tick(env, cron) {
   }
   const res = await fetch(RAW + "?t=" + Date.now(), { cf: { cacheTtl: 0 } });
   const doc = res.ok ? await res.json() : null;
-  const st = todayStatus(doc);
-  log.push("due=" + st.due + ": " + st.reason + " (" + st.priced + " of 21 priced)");
+  const st = todayStatus(doc, new Date(), await hotelTotal());
+  log.push("due=" + st.due + ": " + st.reason + " (" + st.priced + " of " + st.total + " priced)");
   if (st.due) {
     const r = await gh(env, "daily-prices.yml/dispatches", "POST", { ref: "main", inputs: { source: SOURCE } });
     log.push("start run: HTTP " + r.status + (r.status === 204 ? " (started)" : ""));
@@ -72,9 +85,9 @@ async function tick(env, cron) {
     log.push("morning check: " + (st.tried ? "tried" : "fail"));
   }
   if (env.HC_PING_URL && ukHour() >= 13) {
-    const ok = st.priced >= 18;
+    const ok = st.priced >= st.total - 3;
     await fetch(ok ? env.HC_PING_URL : env.HC_PING_URL + "/fail", {
-      method: "POST", body: "Booking.com: " + st.priced + " of 21 priced today (" + SOURCE + ")" });
+      method: "POST", body: "Booking.com: " + st.priced + " of " + st.total + " priced today (" + SOURCE + ")" });
     log.push("verdict: " + (ok ? "priced" : "fail"));
   }
   console.log(log.join("; "));
@@ -96,7 +109,7 @@ export default {
     }
     if (path === "/status") {
       const res = await fetch(RAW + "?t=" + Date.now());
-      const st = todayStatus(res.ok ? await res.json() : null);
+      const st = todayStatus(res.ok ? await res.json() : null, new Date(), await hotelTotal());
       return new Response(JSON.stringify({ ...st, token_set: Boolean(env.GITHUB_TOKEN),
                                            healthchecks_set: Boolean(env.HC_PING_URL),
                                            try_check_set: Boolean(env.HC_TRY_PING_URL) }, null, 1) + "\n");
