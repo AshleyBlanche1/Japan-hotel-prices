@@ -6,3 +6,4 @@
 {"date": "2026-12-19", "at": "2026-12-19T00:29:41Z", "runner": "github-actions", "attempt": 1, "outcome": "ok", "asked": 21, "priced": 21, "requests": 28, "blocked_at": null, "pop": "DFW56-P13"}
 {"date": "2026-12-20", "at": "2026-12-20T00:29:49Z", "runner": "github-actions", "attempt": 1, "outcome": "ok", "asked": 21, "priced": 21, "requests": 28, "blocked_at": null, "pop": "IAD61-P10"}
 {"date": "2026-12-21", "at": "2026-12-21T00:29:37Z", "runner": "github-actions", "attempt": 1, "outcome": "ok", "asked": 21, "priced": 21, "requests": 28, "blocked_at": null, "pop": "DFW56-P13"}
+{"date": "2026-12-21", "at": "2026-12-21T18:14:42Z", "runner": "github-actions", "attempt": 2, "outcome": "ok", "asked": 12, "priced": 12, "requests": 24, "blocked_at": null, "pop": "HIO52-P5"}
