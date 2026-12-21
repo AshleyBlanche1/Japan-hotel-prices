@@ -4,7 +4,7 @@ name: Daily hotel prices
 run-name: ${{ github.event_name == 'schedule' && 'Daily prices · schedule' || format('Daily prices · {0}{1}{2}', inputs.source, inputs.force && ' · force' || '', inputs.serpapi && ' · serpapi' || '') }}
 
 # One run for both price sources, one commit to main:
-#   - Booking.com, every day (booking_check.py), all 21 options
+#   - Booking.com, every day (booking_check.py), every option in hotels.json (33)
 #   - Google Hotels via SerpApi (serpapi_check.py): four days after the last check, plus a rescue on any day
 #     Booking.com showed a robot check on every attempt (inside the free 250 searches a month)
 #
@@ -26,7 +26,7 @@ run-name: ${{ github.event_name == 'schedule' && 'Daily prices · schedule' || f
 # The run is marked FAILED (GitHub e-mails a notice) when any Booking.com try is blocked (with the time the
 # next try is due), Booking.com blocked on every attempt (even when Google Hotels filled the day), the tests failed or
 # the script crashed (the run then used the last-good code, tag last-good),
-# fewer than 18 priced for any other reason, an option shows an error or drops out of Booking.com's
+# more than 3 options unpriced for any other reason, an option shows an error or drops out of Booking.com's
 # search ("not listed") on its first day, the file is not today's, or a job crashed. A standing problem (the same unpriced status as yesterday) is a
 # warning. A run that asked nothing passes quietly.
 
@@ -197,6 +197,7 @@ jobs:
           d = json.load(open("data/booking_latest.json"))
           MAX_ATTEMPTS = d.get("max_attempts", 8)   # written by booking_check.py
           rs = d["results"]
+          n = len(json.load(open("hotels.json"))["options"])   # 33 since 21 Dec 2026; was 21
           priced = [r for r in rs if r["status"] in ("ok", "non-refundable only")]
           today = datetime.now(ZoneInfo("Europe/London")).date().isoformat()
           since = d.get("unpriced_since", {})
@@ -209,8 +210,8 @@ jobs:
           if acted:  # only judge Booking.com results this run produced
               if d["date"] != today:
                   problems.append(f"file is dated {d['date']}, not today ({today})")
-              if len(rs) != 21:
-                  problems.append(f"{len(rs)} results instead of 21")
+              if len(rs) != n:
+                  problems.append(f"{len(rs)} results instead of {n}")
               if any(r["status"] == "robot check" for r in rs):
                   if attempts < MAX_ATTEMPTS:
                       # every blocked try fails the run, so GitHub e-mails each one (Ashley's choice, 16 Dec 2026)
@@ -218,15 +219,15 @@ jobs:
                       last = datetime.strptime(d["checked_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=ZoneInfo("UTC"))
                       retry = (last + timedelta(hours=3)).astimezone(ZoneInfo("Europe/London")).strftime("%H:%M")
                       problems.append(f"Booking.com try {attempts} of {MAX_ATTEMPTS} today was blocked (robot check); "
-                                      f"{len(priced)} of 21 priced so far. The next try is due from {retry} UK")
+                                      f"{len(priced)} of {n} priced so far. The next try is due from {retry} UK")
                   elif len(rescued) >= 18:
                       problems.append(f"Booking.com showed a robot check on all {attempts} attempts today: no "
-                                      f"Booking.com prices. Google Hotels' Booking.com price saved for {len(rescued)} of 21 instead")
+                                      f"Booking.com prices. Google Hotels' Booking.com price saved for {len(rescued)} of {len(serp.get('results', []))} instead")
                   else:
                       problems.append(f"Booking.com showed a robot check on all {attempts} attempts today and the "
-                                      f"Google Hotels rescue priced only {len(rescued)} of 21")
-              elif len(priced) < 18:
-                  problems.append(f"only {len(priced)} of 21 options priced")
+                                      f"Google Hotels rescue priced only {len(rescued)} of {len(serp.get('results', []))}")
+              elif len(priced) < n - 3:
+                  problems.append(f"only {len(priced)} of {n} options priced")
               for r in rs:
                   s = since.get(r["option_id"])
                   if not s:

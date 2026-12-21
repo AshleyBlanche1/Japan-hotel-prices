@@ -1,5 +1,21 @@
 # Dashboard changes
 
+## 21 Dec 2026: 12 hotels tracked instead of "Not tracked" (dataset `hotels`, version 4)
+
+The table had started listing every hotel in the Japan 2027 spreadsheet, and 12 that the daily check did not ask about showed "Not tracked". They are now in the daily Booking.com check (see `hotels.json` at the top of the repo), and the dashboard's own hotel list has the same 12 rows, so their prices show once the check has run. Until then they show "No price".
+
+- Tokyo 8–12 Aug: Gajoen Tokyo, Grand Prince Hotel Takanawa, InterContinental Tokyo Bay, Grand Hyatt Tokyo, InterContinental Tokyo Shinagawa, Hilton Tokyo Odaiba
+- Osaka 12–17 Aug: InterContinental Osaka
+- Tokyo 19–21 Aug: Hotel Toranomon Hills, ANA InterContinental Tokyo, The Prince Park Tower Tokyo, InterContinental Tokyo Shinagawa, Hilton Tokyo Odaiba
+
+| File | Where it went |
+|---|---|
+| `hotels-dataset/hotels.json` | Uploaded as the dataset `hotels`' file (asset `a25e186bb75a58a78e7c6dedd35d3c4c`, sha256 `b87f7121…`); the first 21 rows are byte for byte the old file (asset `35236ff6cb135cc954c65b4505e39fb1`, still attached) |
+
+The new rows take where booked, cancel-by date (2027) and 5-star from the spreadsheet on 21 Dec. The Prince Park Tower Tokyo 19–21 Aug copies the Genius 15% of the same hotel's 8–12 Aug row. No Google Hotels prices for the 12.
+
+Not recorded here: the page changes made between dashboard versions 49 and 139 (spreadsheet column, ♥ ★ ◆ trips, `hotels_all`) were made outside this repo.
+
 ## 16 Dec 2026: "Prices by day" replaces "Price over time" (dashboard versions 42–49)
 
 The "Price over time" chart in the stay section (one shared scale, every hotel's line on top of each other) is replaced by a "Prices by day" card with a Graph | Matrix slicer.

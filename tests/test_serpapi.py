@@ -45,7 +45,9 @@ def test_plan():
     assert sc.plan(other_day, True, priced(other_day, 3), {}) == "forced"     # forced: incomplete day only
     assert sc.plan(other_day, True, priced(other_day, 21), {}) is None
     # Budget: the most routine checks a month (8 in 31 days) plus three rescue days stay inside the free 250
-    assert -(-31 // sc.CHECK_EVERY) * 21 + 3 * 21 <= 250
+    # Only the 21 original options are searched (the 12 added on 21 Dec 2026 have no google_name)
+    assert len(sc.HOTELS) == 21
+    assert -(-31 // sc.CHECK_EVERY) * len(sc.HOTELS) + 3 * len(sc.HOTELS) <= 250
 
 if __name__ == "__main__":
     test_extract(); test_matching_and_rotation(); test_plan(); print("serpapi tests passed")

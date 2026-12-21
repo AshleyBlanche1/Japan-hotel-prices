@@ -60,11 +60,13 @@ jobs:
         env:
           HC_PING_URL: ${{ secrets.HC_PING_URL }}
           PRICED: ${{ steps.due.outputs.priced }}
+          TOTAL: ${{ steps.due.outputs.total }}
         run: |
           [ "$(TZ=Europe/London date +%H)" -ge 13 ] || { echo "verdicts start at 13:00 UK"; exit 0; }
           [ -n "$HC_PING_URL" ] || { echo "HC_PING_URL not set"; exit 0; }
-          if [ "${PRICED:-0}" -ge 18 ]; then
-            curl -fsS -m 10 --retry 3 -o /dev/null --data-raw "Booking.com: $PRICED of 21 priced today" "$HC_PING_URL"
+          TOTAL=${TOTAL:-21}   # options in hotels.json; up to 3 may be unpriced
+          if [ "${PRICED:-0}" -ge $((TOTAL - 3)) ]; then
+            curl -fsS -m 10 --retry 3 -o /dev/null --data-raw "Booking.com: $PRICED of $TOTAL priced today" "$HC_PING_URL"
           else
-            curl -fsS -m 10 --retry 3 -o /dev/null --data-raw "Booking.com: only ${PRICED:-0} of 21 priced by 13:00 UK" "$HC_PING_URL/fail"
+            curl -fsS -m 10 --retry 3 -o /dev/null --data-raw "Booking.com: only ${PRICED:-0} of $TOTAL priced by 13:00 UK" "$HC_PING_URL/fail"
           fi

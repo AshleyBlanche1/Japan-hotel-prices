@@ -182,3 +182,20 @@ cancelled: `actions/checkout` hung fetching from GitHub (a `git-remote-https` pr
 |---|---|
 | The report's download has 2 minutes per try, with a second try if the first stalls; job limit 8 minutes | A stalled download no longer uses up the whole job, so the report still runs. Two failed tries fail the run, so GitHub e-mails |
 | `actions/checkout`, `setup-python` and `upload-artifact` moved to v7 | GitHub warned that v4/v5 run on Node.js 20, which it is retiring; v7 runs on Node.js 24. Checked: no v5-v7 breaking change affects these workflows (Python 3.12 still supported, `git push` still works with checkout's credentials, the removed `pip-install` input was never used) |
+
+## 21 Dec 2026: 12 more hotel options from the spreadsheet (21 → 33)
+
+The dashboard started listing every hotel in the Japan 2027 spreadsheet. Twelve of them were not
+in `hotels.json`, so they showed "Not tracked". They are now added, Booking.com only.
+
+| Decision | Why |
+|---|---|
+| One run for all 33, the new 12 at the end | Every robot check from GitHub so far came on request 1 (15 Nov, 16 Dec, 17 Dec), never part-way through a run, so the run's length is not what triggers it. At the end, a block part-way through would never cost one of the original 21; unpriced options are retried 3 hours later |
+| 6 of the 12 reuse a Booking.com slug already in use for the other stay | Their hotel ids are cached in `data/booking_hotel_ids.json`: no lookup, no new failure point |
+| 4 new slugs found by web search, not by opening Booking.com | `grand-hyatt-tokyo`, `the-strings-tokyo` (Booking.com's page for InterContinental Tokyo Shinagawa keeps its old name), `hilton-tokyo-odaiba`, `intercontinental-osaka`. A wrong slug fails only that option, and the report e-mails it on its first day |
+| No Google Hotels for the new 12 (no `google_name`) | 33 options would need about 363 SerpApi searches a month (8 routine checks + 3 rescue days), over the free 250 |
+| Report job and watchdog count `hotels.json` | The report failed any day without exactly 21 results. Both now allow up to 3 unpriced, as before (18 of 21 → 30 of 33) |
+
+A run grows from about 28 requests (about 7 minutes) to about 44 (about 11 minutes); the check job's limit is 25.
+The first run after the merge asks only the 12 new options, keeping the day's 21 prices.
+The Apps Script watchdog (deployed by hand) still treats 18 priced as a good day and says "of 21" in its log: it works unchanged.
