@@ -2,7 +2,7 @@ name: Booking.com reachability test
 
 # Can an ordinary request from GitHub Actions read Booking.com prices?
 # Run by hand from the Actions tab: first with "all" unticked (three test options,
-# full response bodies logged), then with "all" ticked (all 21 options).
+# full response bodies logged), then with "all" ticked (every option).
 # Commits nothing: the log and the JSON results are saved as an artifact, and a results
 # table is shown on the run's summary page.
 
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       all:
-        description: "Check all 21 options (unticked = 3 test options with full response bodies)"
+        description: "Check every option (unticked = 3 test options with full response bodies)"
         type: boolean
         default: false
 

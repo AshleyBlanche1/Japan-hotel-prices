@@ -1,6 +1,6 @@
 # Japan 2027 hotel prices
 
-Tracks prices for 21 hotel options (Tokyo, Osaka, Kyoto; 2 adults, 1 child aged 10) until the trip starts on 7 Aug 2027. Results feed a claude.ai dashboard. Read this first; read code only for the part being changed.
+Tracks prices for 33 hotel options (Tokyo, Osaka, Kyoto; 2 adults, 1 child aged 10) until the trip starts on 7 Aug 2027. Results feed a claude.ai dashboard. Read this first; read code only for the part being changed.
 
 ## Files
 
@@ -8,7 +8,7 @@ Tracks prices for 21 hotel options (Tokyo, Osaka, Kyoto; 2 adults, 1 child aged 
 |---|---|
 | `booking_check.py` | Booking.com prices: POST to `/dml/graphql`, no cookies. Up to `MAX_ATTEMPTS` (8) a day, at least `MIN_GAP` (3 h) apart; `--force` ignores both. `--due` says whether a try is due (the watchdogs use it). `--block-report` summarises robot checks |
 | `serpapi_check.py` | Google Hotels via SerpApi: routine every `CHECK_EVERY` (4) days after the last check, plus a rescue when Booking.com is blocked on every attempt. Free tier: 250 searches a month |
-| `hotels.json`, `hotels.py` | The 21 options: dates, Booking.com slug, SerpApi ids |
+| `hotels.json`, `hotels.py` | The 33 options: dates, Booking.com slug, Google name. The first 21 are also on Google Hotels; the 12 added on 21 Dec 2026 have no `google_name` (Booking.com only, to stay inside SerpApi's free 250). New options go at the end. The dashboard keeps its own copy (`dashboard/hotels-dataset/`): add a hotel to both |
 | `.github/workflows/daily-prices.yml` | Cron `17 * * * *` UTC: tests (last-good code if they fail) → Booking.com → SerpApi → commit → retry queued after a robot check (`retry-wait` environment, 3 h timer); `report` job fails the run (GitHub e-mails) on every blocked try and on any real problem. Manual inputs: force, serpapi, source |
 | `.github/workflows/watchdog.yml` | Cron `47 * * * *`: keeps the daily workflow on, starts it when a try is due, tells healthchecks whether a try has happened (from 06:00 UK) and whether today is priced (from 13:00 UK) |
 | `ops/` | The outside watchdogs: `cloudflare-watchdog.js` (Cloudflare Worker) and `apps-script-watchdog.gs` (Google Apps Script). Deployed by hand; see `docs/redundancy.md` |

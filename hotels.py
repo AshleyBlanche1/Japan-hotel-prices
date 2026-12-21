@@ -1,4 +1,4 @@
-"""The 21 hotel options, read from hotels.json: the one list every check uses."""
+"""The hotel options (33 since 21 Dec 2026), read from hotels.json: the one list every check uses."""
 import json
 import pathlib
 from datetime import date

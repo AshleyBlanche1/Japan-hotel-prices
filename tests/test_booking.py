@@ -9,6 +9,8 @@ import tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import booking_check as bc
 
+N = len(bc.HOTELS)  # options in hotels.json (33 since 21 Dec 2026)
+
 JW, HILTON = 14630603, 12078874
 FIELDS = ["date", "option_id", "site", "checked_at", "price_gbp", "price_any_gbp", "genius_gbp",
           "before_discount_gbp", "price_jpy", "room", "taxes_included", "refundable",
@@ -160,13 +162,13 @@ def test_file_format_and_robot_check():
     assert list(doc) == ["date", "checked_at", "runner", "attempts", "max_attempts", "unpriced_since", "results"]
     assert doc["runner"] in ("mac", "github-actions") and doc["attempts"] == 1 and doc["unpriced_since"] == {}
     assert doc["max_attempts"] == bc.MAX_ATTEMPTS
-    assert [r["option_id"] for r in doc["results"]] == [h[0] for h in bc.HOTELS]  # exactly 21, in order
+    assert [r["option_id"] for r in doc["results"]] == [h[0] for h in bc.HOTELS]  # every option, in order
     assert all(list(r) == FIELDS and r["date"] == doc["date"] for r in doc["results"])
-    assert [r["status"] for r in doc["results"]][3:] == ["robot check"] * 18 and len(asked) == 4
+    assert [r["status"] for r in doc["results"]][3:] == ["robot check"] * (N - 3) and len(asked) == 4
     assert all(r["status"] in STATUSES or r["status"].startswith("error: ") for r in doc["results"])
     # A dropped connection on one option is recorded and the rest carry on
     doc, asked = with_fake_check({"hilton-kyoto": ConnectionError("reset")}, go)
-    assert doc["results"][14]["status"].startswith("error: ConnectionError") and len(asked) == 21
+    assert doc["results"][14]["status"].startswith("error: ConnectionError") and len(asked) == N
     assert doc["results"][14]["price_gbp"] is None and doc["results"][15]["status"] == "ok"
 
 
@@ -190,13 +192,20 @@ def go_with(prev, **kw):
 def test_same_day_rerun():
     today = bc.datetime.now(bc.LONDON).date().isoformat()
 
-    # A second attempt: only the "robot check" options (here 3..20) are asked again
+    # A second attempt: only the "robot check" options (here 3 onwards) are asked again
     state = {}
     robot_from_3 = prev_doc(today, lambda i: "robot check" if i > 2 else "ok", attempts=1)
     doc, asked = with_fake_check({}, go_with(robot_from_3, state=state))
     assert asked == [h[1] for h in bc.HOTELS[3:]] and state["blocked"] is False and state["acted"] is True
-    assert [r["status"] for r in doc["results"]] == ["ok"] * 21 and doc["results"][0]["checked_at"] == "earlier"
-    assert doc["attempts"] == state["attempts"] == 2 and len(state["new"]) == 18
+    assert [r["status"] for r in doc["results"]] == ["ok"] * N and doc["results"][0]["checked_at"] == "earlier"
+    assert doc["attempts"] == state["attempts"] == 2 and len(state["new"]) == N - 3
+    # 21 Dec 2026: today's file was written before the 12 new options were added: only they are asked,
+    # the 21 already priced today are kept
+    before = prev_doc(today, lambda i: "ok", attempts=1)
+    before["results"] = before["results"][:21]
+    doc, asked = with_fake_check({}, go_with(before))
+    assert asked == [h[1] for h in bc.HOTELS[21:]] and [r["option_id"] for r in doc["results"]] == [h[0] for h in bc.HOTELS]
+    assert all(r["checked_at"] == "earlier" for r in doc["results"][:21]) and doc["attempts"] == 2
     # ...and if it is challenged too, state says so
     state = {}
     doc, asked = with_fake_check({"jw-marriott-tokyo": bc.RobotCheck("HTTP 202")},
@@ -211,12 +220,12 @@ def test_same_day_rerun():
     # Robot check / error options are re-asked, priced ones kept
     doc, asked = with_fake_check({}, go_with(prev_doc(today, lambda i: "robot check" if i >= 19 else
                                                       ("error: HTTP 500" if i == 4 else "ok"), attempts=1)))
-    assert asked == [bc.HOTELS[4][1], bc.HOTELS[19][1], bc.HOTELS[20][1]] and len(doc["results"]) == 21
+    assert asked == [bc.HOTELS[i][1] for i in [4] + list(range(19, N))] and len(doc["results"]) == N
     assert doc["results"][5]["checked_at"] == "earlier" and doc["results"][4]["checked_at"] != "earlier"
 
     # Yesterday's file: nothing is carried forward, a full run
     doc, asked = with_fake_check({}, go_with(prev_doc("2000-01-01", lambda i: "ok", attempts=3)))
-    assert len(asked) == 21 and doc["attempts"] == 1
+    assert len(asked) == N and doc["attempts"] == 1
     assert all(r["date"] == today and r["checked_at"] != "earlier" for r in doc["results"])
 
     # All of today's attempts made: ask nothing more until tomorrow, unless forced
@@ -225,9 +234,9 @@ def test_same_day_rerun():
     doc, asked = with_fake_check({}, go_with(used_up))
     assert doc is None and asked == []
     doc, asked = with_fake_check({}, go_with(prev_doc(today, lambda i: "robot check", attempts=bc.MAX_ATTEMPTS - 1)))
-    assert len(asked) == 21 and doc["attempts"] == bc.MAX_ATTEMPTS
+    assert len(asked) == N and doc["attempts"] == bc.MAX_ATTEMPTS
     doc, asked = with_fake_check({}, go_with(used_up, force=True))
-    assert len(asked) == 21 and doc["attempts"] == bc.MAX_ATTEMPTS + 1
+    assert len(asked) == N and doc["attempts"] == bc.MAX_ATTEMPTS + 1
 
 
 def test_late_run_after_midnight():
@@ -237,7 +246,7 @@ def test_late_run_after_midnight():
     today = bc.datetime.now(bc.LONDON).date().isoformat()
     state = {}
     doc, asked = with_fake_check({}, go_with(prev_doc(today, lambda i: "robot check"), state=state))
-    assert len(asked) == 21 and doc["attempts"] == 2 and state["blocked"] is False
+    assert len(asked) == N and doc["attempts"] == 2 and state["blocked"] is False
 
 
 def test_attempts_spaced_three_hours():
@@ -251,14 +260,14 @@ def test_attempts_spaced_three_hours():
     doc, asked = with_fake_check({}, go_with(blocked_at(1), state=state))
     assert doc is None and asked == [] and state["acted"] is False
     doc, asked = with_fake_check({}, go_with(blocked_at(1), force=True))
-    assert len(asked) == 21
+    assert len(asked) == N
     doc, asked = with_fake_check({}, go_with(blocked_at(3.1)))
-    assert len(asked) == 21 and doc["attempts"] == 2
+    assert len(asked) == N and doc["attempts"] == 2
     # A complete day says so, whatever the time; yesterday's file never holds a run back
     done = prev_doc(today, lambda i: "ok") | {"checked_at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
     assert with_fake_check({}, go_with(done))[0] is None
     late = prev_doc("2000-01-01", lambda i: "robot check", attempts=3) | {"checked_at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
-    assert len(with_fake_check({}, go_with(late))[1]) == 21
+    assert len(with_fake_check({}, go_with(late))[1]) == N
     assert bc.parse_utc("2026-12-15T06:31:02Z").hour == 6 and bc.parse_utc("x") is None and bc.parse_utc(None) is None
 
 
@@ -269,7 +278,7 @@ def test_today_status_for_watchdogs():
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "latest.json")
         st = bc.today_status(bc.HOTELS, p)   # no file yet
-        assert st["due"] and len(st["todo"]) == 21 and st["priced"] == 0 and not st["complete"]
+        assert st["due"] and len(st["todo"]) == N and st["priced"] == 0 and not st["complete"]
         for doc, due, complete in [
             (prev_doc(today, lambda i: "ok"), False, True),
             (prev_doc("2000-01-01", lambda i: "ok", attempts=3), True, False),
@@ -308,7 +317,7 @@ def test_unpriced_since_and_history():
         p = os.path.join(d, "h.jsonl")
         n = bc.append_history(doc["results"], p)
         lines = [json.loads(x) for x in open(p)]
-        assert n == len(lines) == 19 and all(r["status"] in bc.PRICED for r in lines)
+        assert n == len(lines) == N - 2 and all(r["status"] in bc.PRICED for r in lines)
 
 
 def test_attempt_log():
@@ -327,7 +336,7 @@ def test_attempt_log():
                 bc.Client = orig
         doc, asked = with_fake_check({"the-prince-sakura-tower-tokyo": bc.RobotCheck("HTTP 202")}, go)
         e = state["log"]
-        assert e["outcome"] == "blocked" and e["attempt"] == 1 and e["asked"] == 21 and e["priced"] == 3
+        assert e["outcome"] == "blocked" and e["attempt"] == 1 and e["asked"] == N and e["priced"] == 3
         assert e["blocked_at"] == {"http": 202, "waf": "challenge", "pop": "IAD61-P1", "request": 4} and e["pop"] == "IAD61-P1"
         p = os.path.join(d, "attempts.jsonl")
         bc.append_attempt(e, p); bc.append_attempt(dict(e, outcome="ok", at="2026-12-15T13:31:00Z"), p)
@@ -337,7 +346,13 @@ def test_attempt_log():
 
 
 def test_hotels():
-    assert len(bc.HOTELS) == 21 and len({h[0] for h in bc.HOTELS}) == 21
+    assert len(bc.HOTELS) == N == 33 and len({h[0] for h in bc.HOTELS}) == N
+    # 21 Dec 2026: 12 options added from the Japan 2027 spreadsheet. They come after the original 21,
+    # so a robot check part-way through a run never costs an original one, and have no google_name,
+    # so SerpApi stays on the original 21 (33 would need about 363 of the 250 free searches a month).
+    from hotels import OPTIONS
+    assert all(o.get("google_name") for o in OPTIONS[:21]) and not any(o.get("google_name") for o in OPTIONS[21:])
+    assert all(o["option_id"].split("-")[0] in ("tokyo", "osaka", "kyoto") and o["booking_slug"] for o in OPTIONS)
     assert [h[0].split("-")[0] for h in bc.TEST_HOTELS] == ["tokyo", "osaka", "kyoto"]
     inp = bc.search_input(JW, "2027-08-08", "2027-08-12")
     assert inp["location"] == {"destType": "HOTEL", "destId": JW} and inp["filters"] == {}

@@ -1,5 +1,5 @@
 {
- "_note": "The one list of hotel options every check reads. Party: 2 adults + 1 child aged 10, 1 room, GBP. booking_slug is the name in the Booking.com hotel URL; google_name is what Google Hotels is searched for.",
+ "_note": "The one list of hotel options every check reads. Party: 2 adults + 1 child aged 10, 1 room, GBP. booking_slug is the name in the Booking.com hotel URL; google_name is what Google Hotels is searched for; options without one (the 12 added on 21 Dec 2026 from the Japan 2027 spreadsheet) are checked on Booking.com only, to keep Google Hotels within SerpApi's 250 free searches a month. New options go at the end, so a robot check part-way through a run never costs the original ones.",
  "options": [
   {
    "option_id": "tokyo-1-1-hotel-tokyo",
@@ -145,6 +145,78 @@
    "option_id": "tokyo-2-grand-prince-hotel-shin-takanawa",
    "booking_slug": "grand-prince-shin-takanawa",
    "google_name": "Grand Prince Hotel Shin Takanawa Tokyo",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21"
+  },
+  {
+   "option_id": "tokyo-1-gajoen-tokyo",
+   "booking_slug": "gajoen-tokyo",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "tokyo-1-grand-prince-hotel-takanawa",
+   "booking_slug": "grand-prince-takanawa",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "tokyo-1-intercontinental-tokyo-bay",
+   "booking_slug": "intercontinental-tokyo-bay",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "tokyo-1-grand-hyatt-tokyo",
+   "booking_slug": "grand-hyatt-tokyo",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "tokyo-1-intercontinental-tokyo-shinagawa",
+   "booking_slug": "the-strings-tokyo",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "tokyo-1-hilton-tokyo-odaiba",
+   "booking_slug": "hilton-tokyo-odaiba",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12"
+  },
+  {
+   "option_id": "osaka-intercontinental-osaka",
+   "booking_slug": "intercontinental-osaka",
+   "checkin": "2027-08-12",
+   "checkout": "2027-08-17"
+  },
+  {
+   "option_id": "tokyo-2-hotel-toranomon-hills",
+   "booking_slug": "toranomon-hills-the-unbound-collection-by-hyatt",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21"
+  },
+  {
+   "option_id": "tokyo-2-ana-intercontinental-tokyo",
+   "booking_slug": "ana-intercontinental-tokyo",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21"
+  },
+  {
+   "option_id": "tokyo-2-the-prince-park-tower-tokyo",
+   "booking_slug": "the-prince-park-tower-tokyo",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21"
+  },
+  {
+   "option_id": "tokyo-2-intercontinental-tokyo-shinagawa",
+   "booking_slug": "the-strings-tokyo",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21"
+  },
+  {
+   "option_id": "tokyo-2-hilton-tokyo-odaiba",
+   "booking_slug": "hilton-tokyo-odaiba",
    "checkin": "2027-08-19",
    "checkout": "2027-08-21"
   }

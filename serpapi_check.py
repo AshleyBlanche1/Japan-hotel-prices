@@ -1,7 +1,8 @@
 """Daily accurate price check for the Japan 2027 trip using SerpApi's Google Hotels API.
 
 Official API, no scraping. Runs on GitHub Actions with the key stored as the repository
-secret SERPAPI_KEY (never written to any file). Checks all 21 hotel options together,
+secret SERPAPI_KEY (never written to any file). Checks the 21 original hotel options together
+(those with a google_name in hotels.json; the 12 added on 21 Dec 2026 are Booking.com only),
 at most once a day:
   - four days after the last check (7-8 days, 147-168 searches a month, inside SerpApi's free
     250). Counting from the last check, not by calendar day, means a routine check never lands the
@@ -32,7 +33,8 @@ LATEST = "data/serpapi_latest.json"
 BOOKING_LATEST = "data/booking_latest.json"
 
 # option_id, search name, check-in, check-out, nights (from hotels.json)
-HOTELS = [(o["option_id"], o["google_name"], o["checkin"], o["checkout"], nights(o)) for o in OPTIONS]
+# Only options with a google_name: 33 options would need about 363 searches a month, over the free 250.
+HOTELS = [(o["option_id"], o["google_name"], o["checkin"], o["checkout"], nights(o)) for o in OPTIONS if o.get("google_name")]
 
 TOKENS_FILE = "data/serpapi_tokens.json"  # remembers each hotel's Google property id, saving searches
 
@@ -119,7 +121,7 @@ def booking_blocked_all_day(booking, today):
 
 
 def plan(today, force, serp, booking):
-    """Why to check all 21 hotels today, or None (printing why not). At most once a day; a
+    """Why to check the Google Hotels options today, or None (printing why not). At most once a day; a
     forced check may run again only if today's results are incomplete."""
     try:
         last = date.fromisoformat(serp.get("date", ""))
@@ -150,7 +152,7 @@ def main():
     reason = plan(today, os.environ.get("SERPAPI_FORCE") == "true", load(LATEST), load(BOOKING_LATEST))
     if reason is None:
         return
-    print("Checking all 21 hotels:", reason)
+    print(f"Checking {len(HOTELS)} hotels:", reason)
     todays = HOTELS
     os.makedirs("data", exist_ok=True)
     tokens = json.load(open(TOKENS_FILE)) if os.path.exists(TOKENS_FILE) else {}

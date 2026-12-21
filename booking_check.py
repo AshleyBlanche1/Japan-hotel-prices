@@ -20,11 +20,11 @@ tuned from evidence: python booking_check.py --block-report.
 Party: 2 adults + 1 child aged 10, 1 room, prices in GBP for the whole stay.
 
 Usage
-  python booking_check.py                   all 21 options, print results
+  python booking_check.py                   every option in hotels.json, print results
   python booking_check.py --hotels 3        three test options only (Tokyo, Osaka, Kyoto)
   python booking_check.py --diagnose        also print the first 500 characters of every response
   python booking_check.py --write           write data/booking_latest.json and add priced rows to
-                                            data/booking_prices.jsonl (all 21 options only)
+                                            data/booking_prices.jsonl (every option only)
   python booking_check.py --write --force   ask even if today's five attempts are used up, or
                                             the last attempt was under three hours ago
   python booking_check.py --block-report    robot checks by hour (UTC) and CloudFront location
@@ -53,7 +53,7 @@ from hotels import OPTIONS
 URL = "https://www.booking.com/dml/graphql?lang=en-gb&selected_currency=GBP"
 SITE = "Booking.com"
 SOURCE = "Booking.com check via {where} (2 adults, 1 child aged 10)"
-USER_AGENT = "Japan-hotel-prices/1.0 (personal price tracker, 21 hotels once a day; +https://github.com/AshleyBlanche1/Japan-hotel-prices)"
+USER_AGENT = "Japan-hotel-prices/1.0 (personal price tracker, 33 hotel options once a day; +https://github.com/AshleyBlanche1/Japan-hotel-prices)"
 IDS_FILE = "data/booking_hotel_ids.json"  # slug -> Booking.com hotel id (never changes, saves lookups)
 LATEST = "data/booking_latest.json"
 HISTORY = "data/booking_prices.jsonl"  # every priced row ever checked, one JSON object per line
@@ -455,7 +455,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--hotels", type=int, choices=[1, 2, 3], help="check only this many test options")
     ap.add_argument("--diagnose", action="store_true")
-    ap.add_argument("--write", action="store_true", help=f"write {LATEST} and add to {HISTORY} (all 21 options)")
+    ap.add_argument("--write", action="store_true", help=f"write {LATEST} and add to {HISTORY} (every option)")
     ap.add_argument("--out", help="write results to this file instead")
     ap.add_argument("--force", action="store_true",
                     help=f"ask even if today's {MAX_ATTEMPTS} attempts are used up or the last was under 3 hours ago")
@@ -468,14 +468,14 @@ def main(argv=None):
         return 0
     if a.due:
         st = today_status(HOTELS, a.out or LATEST, a.force)
-        print(f"due={str(st['due']).lower()}: {st['reason']} ({st['priced']} of 21 priced today)")
+        print(f"due={str(st['due']).lower()}: {st['reason']} ({st['priced']} of {len(HOTELS)} priced today)")
         if os.environ.get("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as f:
                 f.write(f"due={str(st['due']).lower()}\ncomplete={str(st['complete']).lower()}\n"
-                        f"priced={st['priced']}\nattempts={st['attempts']}\n")
+                        f"priced={st['priced']}\nattempts={st['attempts']}\ntotal={len(HOTELS)}\n")
         return 0
     if a.write and a.hotels:
-        ap.error(f"--write produces {LATEST}, which must hold all 21 options; use --out for a subset")
+        ap.error(f"--write produces {LATEST}, which must hold every option; use --out for a subset")
 
     hotels = TEST_HOTELS[: a.hotels] if a.hotels else HOTELS
     out_path = a.out or (LATEST if a.write else None)
