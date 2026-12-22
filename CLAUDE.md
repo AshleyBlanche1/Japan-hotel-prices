@@ -13,6 +13,7 @@ Tracks prices for 33 hotel options (Tokyo, Osaka, Kyoto; 2 adults, 1 child aged 
 | `booking_alert.py` | Compares saved Booking.com prices with the booked prices (secret `BOOKED_PRICES`; never print or commit them, the repo is public). One alert per drop |
 | `reader/` | Chrome page reader for IHG, Hyatt and Marriott (14 bookings). Ashley clicks it; `extension/` opens each hotel's page and reads the price reply the page itself receives, `host.py` checks the rows, commits and pushes them on `main`. Only during a check she starts; never unattended |
 | `hilton_save.py` | Checks and saves the prices Hilton's connector gives the cloud task "Japan 2027 Hilton prices" (5 bookings, lowest rate only). The task pushes `data/hilton_*` to `main` |
+| `direct_rows.py` | Merges the three files of hotels' own prices into the dashboard's dataset `direct`; run by the cloud task "Japan 2027 direct prices sync" straight from `main` |
 | `.github/workflows/daily-prices.yml` | Cron `17 * * * *` UTC: tests (last-good code if they fail) → Booking.com → SerpApi → commit → retry queued after a robot check (`retry-wait` environment, 3 h timer); `report` job fails the run (GitHub e-mails) on every blocked try and on any real problem. Manual inputs: force, serpapi, source |
 | `.github/workflows/watchdog.yml` | Cron `47 * * * *`: keeps the daily workflow on, starts it when a try is due, tells healthchecks whether a try has happened (from 06:00 UK) and whether today is priced (from 13:00 UK) |
 | `.github/workflows/direct-prices.yml`, `booking-alert.yml` | Separate from the Booking.com workflow on purpose; a failure there never touches it |
@@ -21,7 +22,7 @@ Tracks prices for 33 hotel options (Tokyo, Osaka, Kyoto; 2 adults, 1 child aged 
 | `run_daily.sh` | Starts the workflow from the Mac; `--local` runs the Booking.com check from home and pushes (main only, clean tree) |
 | `data/` | `booking_latest.json` (today), `booking_prices.jsonl` (history), `booking_requests.jsonl` (one line per attempt), `serpapi_*`, `direct_*` (hotels' own sites), `page_prices.jsonl` (page reader), `hilton_*`, `booking_alerts.json` |
 | `docs/github-actions-test.md` | Journal: what was tried, what was ruled out, and why |
-| `tests/` | `python3 tests/test_booking.py`, `test_serpapi.py`, `test_direct.py`, `test_hilton_save.py`, `test_reader_host.py` and `node tests/test_reader.mjs`; run all six after any change |
+| `tests/` | `python3 tests/test_booking.py`, `test_serpapi.py`, `test_direct.py`, `test_direct_rows.py`, `test_hilton_save.py`, `test_reader_host.py` and `node tests/test_reader.mjs`; run all seven after any change |
 
 ## Rules
 
@@ -35,5 +36,6 @@ Tracks prices for 33 hotel options (Tokyo, Osaka, Kyoto; 2 adults, 1 child aged 
 
 ## Outside this repo
 
-- Dashboard: claude.ai artifact `020b1de6-e42f-4ea1-be52-5221b12138ad` (datasets `hotels`, `prices`). It reads priced rows only.
+- Dashboard: claude.ai artifact `020b1de6-e42f-4ea1-be52-5221b12138ad` (datasets `hotels`, `prices`, `sheet`, `direct`). It reads priced rows only.
+- Cloud tasks for the hotels' own prices: Hilton 08:20 (pushes `data/hilton_*` to `main`); direct prices sync 09:30, 13:30, 20:30 UK (changes only the dataset `direct`).
 - Cloud tasks: hourly sync (07:52, 10:52, 14:52, 18:52, 22:52 UK) copies `booking_latest.json` into the dashboard; the 07:00 task sends the morning summary and warns when today has no Booking.com prices. Outside watchdogs: Cloudflare Worker and Google Apps Script (`ops/`); alerts: healthchecks.io. See `docs/redundancy.md`.

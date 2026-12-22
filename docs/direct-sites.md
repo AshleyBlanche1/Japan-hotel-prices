@@ -13,6 +13,10 @@ Looked at on 22 Dec 2026 in Chrome (requests recorded, secret values never saved
 Also tried on 22 Dec 2026: the DirectBooker connector (a price for 1 of 8 hotels, The Osaka Station Hotel) and Gondola
 (needs an account). Hilton's connector gives only the lowest rate, which was a prepaid one for every stay, not the cheapest cancellable rate.
 
+None of the connector's tools (`get_pricing`, `search_hotels`, `get_hotel_details`, `get_hotel_room_types`, `get_offers`) returns cancellation
+terms or a second rate. `get_offers` does say the Advance Purchase rate needs "Full non-refundable prepayment". `get_pricing` takes an `offerId`, so
+another named rate can be asked for (Hilton Kyoto, "2X Points": 97,568 yen), but its reply has no terms either.
+
 The rule in `CLAUDE.md` applies: a refusal is the answer. Do not add cookies, copy tokens or imitate a browser to get past it.
 A container or cloud server does not help: the site still sees an automated browser.
 

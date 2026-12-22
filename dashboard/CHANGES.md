@@ -1,5 +1,28 @@
 # Dashboard changes
 
+## 22 Dec 2026: the hotels' own website prices (page version 156, new dataset `direct`)
+
+For the 20 hotels booked direct with a chain, the dashboard now shows two prices from the chain's own website, in yen for the whole stay after tax:
+
+- **Hotel's site**: the cheapest rate that can be cancelled free of charge, against what was booked in yen (green when it is lower).
+- **Lowest on site**: the cheapest rate of any kind, for information only, always labelled with what is known about cancelling it.
+
+They appear in the "Every hotel" table (two new columns), on the hotel card and in the ranked list. They are in yen because the sites and the bookings are; nothing is converted, and neither price counts in CHEAPEST TODAY or any trip total.
+
+Hilton's connector gives only its lowest rate and no cancellation terms (checked in all its tools on 22 Dec). Its offers list says that rate, "Honors Discount Advance Purchase", needs full non-refundable prepayment, so it is labelled non-refundable; any other Hilton rate would be labelled "terms not given".
+
+Data: `direct_rows.py` merges `data/direct_prices.jsonl`, `hilton_prices.jsonl` and `page_prices.jsonl` into one list. The cloud task "Japan 2027 direct prices sync" (09:30, 13:30, 20:30 UK) runs it and replaces the dataset's file when something is new. It is separate from the Booking.com sync and touches only `direct`.
+
+| File in `hotel-sites/` | Where it is in `files/index.html` |
+|---|---|
+| `direct-latest-calc.js` | Before `dash.calc('fav_trips', ...)` |
+| `helpers.js` | Inside `window.jp`, before `const fail`; its `return` also gives `yen, own, ownFig, ownVs, ownLine` |
+| `focus-card.js` | `dash.draw('focus', ...)`, after `wrap.append(a, b);` |
+| `table-cells.js` | `dash.draw('matrix', ...)`, before `tr.append(name, booked, price, ...)`, which now has `site, siteLow` after `price` |
+| `styles.css` | After the `.jp td.two small` rule |
+
+One-line changes: the ranked list adds `J.ownLine(o)` under each bar; the table has two more `<th>` after BOOKING.COM, `colspan` 13 instead of 11, a minimum width of 1330px instead of 1080px, and three more sentences in the note above it.
+
 ## 22 Dec 2026: 11 cancel-by dates corrected (dataset `hotels`, version 5; page version 155)
 
 Eleven of the first 21 options still had the cancel-by date from the 25 Oct spreadsheet, each later than the date in the 21 Dec spreadsheet. All 33 now match the 21 Dec spreadsheet.
