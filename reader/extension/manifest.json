@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Japan 2027 hotel page reader",
+  "description": "Private. When Ashley clicks it, opens each hotel's own booking page and saves the prices that page receives.",
+  "version": "1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlEPW3+k0wyvdmYltkwAQ7oo3qlVt+Y3n/ySMp2RNrQ+WcsmMh4/KF4A0atwYOZ+9K60f3cgV/TdTTNZTecLtc2MkE83laCo/u/cgMcr3dR5ZoRrX6rzOWaE0insiIr2MjUseBMG8itDQYe03c6l+w61mT4INAYoonN0seo4rHmbnBffzKvwsFOX+JaItRvH9WDUuGspsBgaZKoKq7NWw8R0u4NF1X9qjK30GpuurnKcSefxqjiisdUY5KcLT5aFYkFR+8/jBeK486nhYh4e/zuRbhI23I/LKkumy+9bBTGi6ETP03daeW+OLDbqxEhMrnOrBTWCa8RSueTdd68wCYQIDAQAB",
+  "permissions": ["scripting", "nativeMessaging"],
+  "host_permissions": ["https://www.ihg.com/*", "https://www.hyatt.com/*", "https://www.marriott.com/*"],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_title": "Check hotel prices"}
+}

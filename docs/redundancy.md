@@ -10,7 +10,7 @@
 
 The old workflows ran at least once every day from 10 Nov to 14 Dec, usually 6-9 hours late. GitHub's
 schedule is reliable enough to be one layer, not the only one. A laptop or home device is not used
-(`mac/hotel_site_check.py`, added 22 Dec 2026, is an optional extra: nothing here depends on it).
+(`reader/`, added 22 Dec 2026, is an optional extra: nothing here depends on it).
 
 A Claude cloud task cannot start runs: its network blocks api.github.com (16 Dec: HTTP 415, then 403,
 and GitHub showed the token as never used).
