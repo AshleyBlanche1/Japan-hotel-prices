@@ -1,0 +1,211 @@
+{
+ "_note": "The 20 options booked direct with a hotel chain (Japan 2027 spreadsheet, 21 Dec 2026). method: script = direct_check.py asks the hotel's own site every day; page = the site needs a person's browser, so mac/hotel_site_check.py opens url and Ashley types the price in; none = neither (IHG refused a plain script with HTTP 403 on 22 Dec 2026; Hilton refused the page). booking_alert.py covers all 20 from the Booking.com prices. Booked prices are never in this repo: it is public.",
+ "bookings": [
+  {
+   "option_id": "tokyo-1-1-hotel-tokyo",
+   "hotel": "1 Hotel Tokyo",
+   "chain": "1 Hotels",
+   "site_code": "96185",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12",
+   "cancel_by": "2027-08-05",
+   "method": "script"
+  },
+  {
+   "option_id": "tokyo-1-grand-hyatt-tokyo",
+   "hotel": "Grand Hyatt Tokyo",
+   "chain": "Hyatt",
+   "site_code": "tyogh",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12",
+   "cancel_by": "2027-08-03",
+   "method": "page",
+   "url": "https://www.hyatt.com/shop/rooms/tyogh?checkinDate=2027-08-08&checkoutDate=2027-08-12&rooms=1&adults=2&kids=1&childAge1=10"
+  },
+  {
+   "option_id": "tokyo-1-hotel-toranomon-hills",
+   "hotel": "Hotel Toranomon Hills",
+   "chain": "Hyatt",
+   "site_code": "tyoub",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12",
+   "cancel_by": "2027-08-04",
+   "method": "page",
+   "url": "https://www.hyatt.com/shop/rooms/tyoub?checkinDate=2027-08-08&checkoutDate=2027-08-12&rooms=1&adults=2&kids=1&childAge1=10"
+  },
+  {
+   "option_id": "tokyo-2-hotel-toranomon-hills",
+   "hotel": "Hotel Toranomon Hills",
+   "chain": "Hyatt",
+   "site_code": "tyoub",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21",
+   "cancel_by": "2027-08-17",
+   "method": "page",
+   "url": "https://www.hyatt.com/shop/rooms/tyoub?checkinDate=2027-08-19&checkoutDate=2027-08-21&rooms=1&adults=2&kids=1&childAge1=10"
+  },
+  {
+   "option_id": "tokyo-1-the-prince-sakura-tower-tokyo",
+   "hotel": "The Prince Sakura Tower Tokyo",
+   "chain": "Marriott",
+   "site_code": "TYOAK",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12",
+   "cancel_by": "2027-08-06",
+   "method": "page",
+   "url": "https://www.marriott.com/reservation/availabilitySearch.mi?propertyCode=TYOAK&fromDate=08/08/2027&toDate=08/12/2027&numberOfRooms=1&numberOfGuests=3&childrenCount=1&childrenAges=10&isSearch=true"
+  },
+  {
+   "option_id": "osaka-the-osaka-station-hotel",
+   "hotel": "The Osaka Station Hotel",
+   "chain": "Marriott",
+   "site_code": "OSAAK",
+   "checkin": "2027-08-12",
+   "checkout": "2027-08-17",
+   "cancel_by": "2027-08-09",
+   "method": "page",
+   "url": "https://www.marriott.com/reservation/availabilitySearch.mi?propertyCode=OSAAK&fromDate=08/12/2027&toDate=08/17/2027&numberOfRooms=1&numberOfGuests=3&childrenCount=1&childrenAges=10&isSearch=true"
+  },
+  {
+   "option_id": "tokyo-2-the-prince-sakura-tower-tokyo",
+   "hotel": "The Prince Sakura Tower Tokyo",
+   "chain": "Marriott",
+   "site_code": "TYOAK",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21",
+   "cancel_by": "2027-08-17",
+   "method": "page",
+   "url": "https://www.marriott.com/reservation/availabilitySearch.mi?propertyCode=TYOAK&fromDate=08/19/2027&toDate=08/21/2027&numberOfRooms=1&numberOfGuests=3&childrenCount=1&childrenAges=10&isSearch=true"
+  },
+  {
+   "option_id": "tokyo-1-ana-intercontinental-tokyo",
+   "hotel": "ANA InterContinental Tokyo",
+   "chain": "IHG",
+   "site_code": "TYOHC",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12",
+   "cancel_by": "2027-07-07",
+   "method": "none"
+  },
+  {
+   "option_id": "tokyo-1-intercontinental-tokyo-bay",
+   "hotel": "InterContinental Tokyo Bay",
+   "chain": "IHG",
+   "site_code": "TYOHB",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12",
+   "cancel_by": "2027-07-07",
+   "method": "none"
+  },
+  {
+   "option_id": "tokyo-1-intercontinental-tokyo-shinagawa",
+   "hotel": "InterContinental Tokyo Shinagawa",
+   "chain": "IHG",
+   "site_code": "TYOSE",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12",
+   "cancel_by": "2027-07-07",
+   "method": "none"
+  },
+  {
+   "option_id": "osaka-intercontinental-osaka",
+   "hotel": "InterContinental Osaka",
+   "chain": "IHG",
+   "site_code": "OSAHA",
+   "checkin": "2027-08-12",
+   "checkout": "2027-08-17",
+   "cancel_by": "2027-07-13",
+   "method": "none"
+  },
+  {
+   "option_id": "osaka-rihga-royal-hotel-osaka",
+   "hotel": "RIHGA Royal Hotel Osaka",
+   "chain": "IHG",
+   "site_code": "OSAVI",
+   "checkin": "2027-08-12",
+   "checkout": "2027-08-17",
+   "cancel_by": "2027-07-11",
+   "method": "none"
+  },
+  {
+   "option_id": "tokyo-2-ana-intercontinental-tokyo",
+   "hotel": "ANA InterContinental Tokyo",
+   "chain": "IHG",
+   "site_code": "TYOHC",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21",
+   "cancel_by": "2027-07-18",
+   "method": "none"
+  },
+  {
+   "option_id": "tokyo-2-intercontinental-tokyo-bay",
+   "hotel": "InterContinental Tokyo Bay",
+   "chain": "IHG",
+   "site_code": "TYOHB",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21",
+   "cancel_by": "2027-07-18",
+   "method": "none"
+  },
+  {
+   "option_id": "tokyo-2-intercontinental-tokyo-shinagawa",
+   "hotel": "InterContinental Tokyo Shinagawa",
+   "chain": "IHG",
+   "site_code": "TYOSE",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21",
+   "cancel_by": "2027-07-18",
+   "method": "none"
+  },
+  {
+   "option_id": "tokyo-1-gajoen-tokyo",
+   "hotel": "Gajoen Tokyo",
+   "chain": "Hilton",
+   "site_code": "TYOOLOL",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12",
+   "cancel_by": "2027-08-05",
+   "method": "none"
+  },
+  {
+   "option_id": "tokyo-1-hilton-tokyo-odaiba",
+   "hotel": "Hilton Tokyo Odaiba",
+   "chain": "Hilton",
+   "site_code": "TYOTOHI",
+   "checkin": "2027-08-08",
+   "checkout": "2027-08-12",
+   "cancel_by": "2027-08-05",
+   "method": "none"
+  },
+  {
+   "option_id": "kyoto-hilton-kyoto",
+   "hotel": "Hilton Kyoto",
+   "chain": "Hilton",
+   "site_code": "ITMHIHI",
+   "checkin": "2027-08-17",
+   "checkout": "2027-08-19",
+   "cancel_by": "2027-08-05",
+   "method": "none"
+  },
+  {
+   "option_id": "tokyo-2-gajoen-tokyo",
+   "hotel": "Gajoen Tokyo",
+   "chain": "Hilton",
+   "site_code": "TYOOLOL",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21",
+   "cancel_by": "2027-08-14",
+   "method": "none"
+  },
+  {
+   "option_id": "tokyo-2-hilton-tokyo-odaiba",
+   "hotel": "Hilton Tokyo Odaiba",
+   "chain": "Hilton",
+   "site_code": "TYOTOHI",
+   "checkin": "2027-08-19",
+   "checkout": "2027-08-21",
+   "cancel_by": "2027-08-16",
+   "method": "none"
+  }
+ ]
+}

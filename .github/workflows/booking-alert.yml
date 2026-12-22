@@ -1,0 +1,48 @@
+name: Booking.com price alert
+# Compares the Booking.com prices already saved in the repo with what was booked direct (secret
+# BOOKED_PRICES) and FAILS when one has dropped below, so GitHub e-mails. It asks no website anything
+# and never changes the Booking.com files. One alert per drop (data/booking_alerts.json).
+run-name: Booking.com price alert
+
+on:
+  schedule:
+    - cron: "8 7,13,19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commit data/booking_alerts.json
+
+concurrency:
+  group: booking-alert
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Compare
+        id: compare
+        env:
+          BOOKED_PRICES: ${{ secrets.BOOKED_PRICES }}
+        run: python -u booking_alert.py --write
+      - name: Commit
+        run: |
+          git config user.name "price-bot"
+          git config user.email "price-bot@users.noreply.github.com"
+          [ -f data/booking_alerts.json ] && git add data/booking_alerts.json
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Price alert $(TZ=Europe/London date +%F)"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 10; done
+          exit 1
+      - name: A price has dropped below a booking
+        if: ${{ steps.compare.outputs.alerts > 0 }}
+        run: |
+          echo "A direct booking is now cheaper on Booking.com: see the Compare step above"
+          exit 1
