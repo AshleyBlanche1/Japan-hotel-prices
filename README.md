@@ -12,7 +12,7 @@ Daily hotel prices for the Japan 2027 trip: 33 hotel options (Tokyo, Osaka, Kyot
 | Booking.com | [booking_check.py](booking_check.py), daily, all 33 options; at most eight attempts a day, at least three hours apart (robot checks come in spells), requests 10-20 s apart. `./run_daily.sh --local` runs it from your home connection if GitHub stays blocked |
 | Google Hotels | [serpapi_check.py](serpapi_check.py) via SerpApi, four days after the last check, plus a rescue on any day Booking.com was blocked on every attempt (inside the free 250 searches a month) |
 | Hotel list | [hotels.json](hotels.json): the one list both checks read |
-| Tests | `python tests/test_booking.py && python tests/test_serpapi.py && python tests/test_direct.py && python tests/test_hotel_site_check.py` (offline) |
+| Tests | `python tests/test_booking.py && python tests/test_serpapi.py && python tests/test_direct.py && python tests/test_reader_host.py && node tests/test_reader.mjs` (offline) |
 
 ## Data
 

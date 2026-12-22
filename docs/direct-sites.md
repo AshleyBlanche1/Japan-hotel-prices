@@ -2,13 +2,16 @@
 
 Looked at on 22 Dec 2026 in Chrome (requests recorded, secret values never saved). 20 of the 33 options are booked direct.
 
-| Chain | Bookings | Price call | What it needs | Result | How it is checked |
-|---|---|---|---|---|---|
-| 1 Hotels | 1 | `GET 1hotels.dolli.cloud/api/hotel/room-stays` | Guest token from `POST /api/tokens`, given to any visitor | A plain script from the Mac works | `direct_check.py`, daily on GitHub |
-| IHG | 8 | `POST apis.ihg.com/availability/v3/hotels/offers` | `x-ihg-api-key` from the site's public code | One test from plain Python: HTTP 403, `AkamaiGHost` | Booking.com price and alert only |
-| Hyatt | 3 | `GET www.hyatt.com/en-US/shop/service/rooms/roomrates/<code>` | Kasada bot check (HTTP 429, then a challenge) | Browser only | `mac/hotel_site_check.py` |
-| Marriott | 3 | `POST www.marriott.com/mi/query/PhoenixBookDTTSearchProductsByProperty` (GraphQL) | Akamai cookies and an operation signature | Browser only | `mac/hotel_site_check.py` |
-| Hilton | 5 | Not seen | Akamai refused the page: HTTP 403 | Nothing | Booking.com price and alert only |
+| Chain | Bookings | Price reply | From a plain script | How it is checked |
+|---|---|---|---|---|
+| 1 Hotels | 1 | `GET 1hotels.dolli.cloud/api/hotel/room-stays` | Works, with a guest token from `POST /api/tokens` | `direct_check.py`, daily on GitHub |
+| IHG | 8 | `POST apis.ihg.com/availability/v3/hotels/offers` | HTTP 403, `AkamaiGHost` | `reader/`, when Ashley clicks |
+| Hyatt | 3 | `GET www.hyatt.com/en-US/shop/service/rooms/roomrates/<code>` | Kasada bot check | `reader/`, when Ashley clicks |
+| Marriott | 3 | `POST www.marriott.com/mi/query/PhoenixBookDTTSearchProductsByProperty` | Akamai bot check | `reader/`, when Ashley clicks |
+| Hilton | 5 | Hilton's connector for Claude (`get_pricing`) | HTTP 403 | Works from Claude for all 5, with the child. Not scheduled yet |
+
+Also tried on 22 Dec 2026: the DirectBooker connector (a price for 1 of 8 hotels, The Osaka Station Hotel) and Gondola
+(needs an account). Hilton's connector gives only the lowest rate, which was a prepaid one for every stay, not the cheapest cancellable rate.
 
 The rule in `CLAUDE.md` applies: a refusal is the answer. Do not add cookies, copy tokens or imitate a browser to get past it.
 A container or cloud server does not help: the site still sees an automated browser.
@@ -25,13 +28,20 @@ A container or cloud server does not help: the site still sees an automated brow
 `booking_alert.py` runs three times a day on prices already saved, for all 20. Booking.com's cheapest free-cancellation room may
 not be the room booked, and some of its prices leave out some taxes (the alert says so). It fails the run so GitHub e-mails.
 
+## The page reader
+
+- It listens to the reply the page asked for itself (`tap.js`), only while a check runs, and sends the site nothing extra.
+- Pages open one at a time, 5 seconds apart. A chain that gives no prices twice is skipped. It solves and hides nothing.
+- Totals are for the whole stay after tax, as the site gives them. IHG and Hyatt *show* prices per night, which is why typing them in went wrong.
+- Hyatt gives cancellation terms in words, which differ by hotel. New wording shows as an error rather than a guess.
+- Hyatt's totals leave out Tokyo's accommodation tax where the hotel collects it itself.
+
 ## Setup (Ashley)
 
-| What | Command, from the repo folder on `main` |
+| What | How |
 |---|---|
 | Booked prices secret | `gh secret set BOOKED_PRICES < ~/Library/Application\ Support/japan-2027/booked_prices.json` |
-| Try the Mac check | `python3 mac/hotel_site_check.py run` |
-| Turn its timer on | `python3 mac/hotel_site_check.py install` |
-| Save typed prices to the repo | `python3 mac/hotel_site_check.py save` |
+| Page reader, once | `python3 reader/host.py install`, then load `reader/extension` in `chrome://extensions` (Developer mode, Load unpacked) |
+| Check prices | Click the reader's icon in Chrome |
 
-If a booking changes, edit `booked_prices.json` and set the secret again. If `direct_hotels.json` changes, run `install` again.
+If a booking changes, edit `booked_prices.json` and set the secret again.

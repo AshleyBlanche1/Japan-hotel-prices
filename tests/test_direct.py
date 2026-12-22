@@ -58,7 +58,7 @@ def test_bookings():
     for b in dc.BOOKINGS:
         o = ids[b["option_id"]]
         assert (b["checkin"], b["checkout"]) == (o["checkin"], o["checkout"])
-        assert (b["method"] == "page") == ("url" in b)
+        assert (b["method"] == "page") == ("url" in b) and b["method"] in ("script", "page", "connector")
 
 
 def test_prices():

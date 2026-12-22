@@ -1,5 +1,5 @@
 {
- "_note": "The 20 options booked direct with a hotel chain (Japan 2027 spreadsheet, 21 Dec 2026). method: script = direct_check.py asks the hotel's own site every day; page = the site needs a person's browser, so mac/hotel_site_check.py opens url and Ashley types the price in; none = neither (IHG refused a plain script with HTTP 403 on 22 Dec 2026; Hilton refused the page). booking_alert.py covers all 20 from the Booking.com prices. Booked prices are never in this repo: it is public.",
+ "_note": "The 20 options booked direct with a hotel chain (Japan 2027 spreadsheet, 21 Dec 2026). method: script = direct_check.py asks the hotel's own site every day; page = Ashley clicks the Chrome page reader (reader/), which opens url and saves the prices the page receives; connector = Hilton's own connector for Claude, which answers Claude but not a script. booking_alert.py covers all 20 from the Booking.com prices. Booked prices are never in this repo: it is public.",
  "bookings": [
   {
    "option_id": "tokyo-1-1-hotel-tokyo",
@@ -85,7 +85,8 @@
    "checkin": "2027-08-08",
    "checkout": "2027-08-12",
    "cancel_by": "2027-07-07",
-   "method": "none"
+   "method": "page",
+   "url": "https://www.ihg.com/hotels/gb/en/find-hotels/select-roomrate?qDest=ANA%20InterContinental%20Tokyo&qSlH=TYOHC&qCiD=08&qCiMy=072027&qCoD=12&qCoMy=072027&qAdlt=2&qChld=1&qRms=1&qCAge=10"
   },
   {
    "option_id": "tokyo-1-intercontinental-tokyo-bay",
@@ -95,7 +96,8 @@
    "checkin": "2027-08-08",
    "checkout": "2027-08-12",
    "cancel_by": "2027-07-07",
-   "method": "none"
+   "method": "page",
+   "url": "https://www.ihg.com/hotels/gb/en/find-hotels/select-roomrate?qDest=InterContinental%20Tokyo%20Bay&qSlH=TYOHB&qCiD=08&qCiMy=072027&qCoD=12&qCoMy=072027&qAdlt=2&qChld=1&qRms=1&qCAge=10"
   },
   {
    "option_id": "tokyo-1-intercontinental-tokyo-shinagawa",
@@ -105,7 +107,8 @@
    "checkin": "2027-08-08",
    "checkout": "2027-08-12",
    "cancel_by": "2027-07-07",
-   "method": "none"
+   "method": "page",
+   "url": "https://www.ihg.com/hotels/gb/en/find-hotels/select-roomrate?qDest=InterContinental%20Tokyo%20Shinagawa&qSlH=TYOSE&qCiD=08&qCiMy=072027&qCoD=12&qCoMy=072027&qAdlt=2&qChld=1&qRms=1&qCAge=10"
   },
   {
    "option_id": "osaka-intercontinental-osaka",
@@ -115,7 +118,8 @@
    "checkin": "2027-08-12",
    "checkout": "2027-08-17",
    "cancel_by": "2027-07-13",
-   "method": "none"
+   "method": "page",
+   "url": "https://www.ihg.com/hotels/gb/en/find-hotels/select-roomrate?qDest=InterContinental%20Osaka&qSlH=OSAHA&qCiD=12&qCiMy=072027&qCoD=17&qCoMy=072027&qAdlt=2&qChld=1&qRms=1&qCAge=10"
   },
   {
    "option_id": "osaka-rihga-royal-hotel-osaka",
@@ -125,7 +129,8 @@
    "checkin": "2027-08-12",
    "checkout": "2027-08-17",
    "cancel_by": "2027-07-11",
-   "method": "none"
+   "method": "page",
+   "url": "https://www.ihg.com/hotels/gb/en/find-hotels/select-roomrate?qDest=RIHGA%20Royal%20Hotel%20Osaka&qSlH=OSAVI&qCiD=12&qCiMy=072027&qCoD=17&qCoMy=072027&qAdlt=2&qChld=1&qRms=1&qCAge=10"
   },
   {
    "option_id": "tokyo-2-ana-intercontinental-tokyo",
@@ -135,7 +140,8 @@
    "checkin": "2027-08-19",
    "checkout": "2027-08-21",
    "cancel_by": "2027-07-18",
-   "method": "none"
+   "method": "page",
+   "url": "https://www.ihg.com/hotels/gb/en/find-hotels/select-roomrate?qDest=ANA%20InterContinental%20Tokyo&qSlH=TYOHC&qCiD=19&qCiMy=072027&qCoD=21&qCoMy=072027&qAdlt=2&qChld=1&qRms=1&qCAge=10"
   },
   {
    "option_id": "tokyo-2-intercontinental-tokyo-bay",
@@ -145,7 +151,8 @@
    "checkin": "2027-08-19",
    "checkout": "2027-08-21",
    "cancel_by": "2027-07-18",
-   "method": "none"
+   "method": "page",
+   "url": "https://www.ihg.com/hotels/gb/en/find-hotels/select-roomrate?qDest=InterContinental%20Tokyo%20Bay&qSlH=TYOHB&qCiD=19&qCiMy=072027&qCoD=21&qCoMy=072027&qAdlt=2&qChld=1&qRms=1&qCAge=10"
   },
   {
    "option_id": "tokyo-2-intercontinental-tokyo-shinagawa",
@@ -155,7 +162,8 @@
    "checkin": "2027-08-19",
    "checkout": "2027-08-21",
    "cancel_by": "2027-07-18",
-   "method": "none"
+   "method": "page",
+   "url": "https://www.ihg.com/hotels/gb/en/find-hotels/select-roomrate?qDest=InterContinental%20Tokyo%20Shinagawa&qSlH=TYOSE&qCiD=19&qCiMy=072027&qCoD=21&qCoMy=072027&qAdlt=2&qChld=1&qRms=1&qCAge=10"
   },
   {
    "option_id": "tokyo-1-gajoen-tokyo",
@@ -165,7 +173,7 @@
    "checkin": "2027-08-08",
    "checkout": "2027-08-12",
    "cancel_by": "2027-08-05",
-   "method": "none"
+   "method": "connector"
   },
   {
    "option_id": "tokyo-1-hilton-tokyo-odaiba",
@@ -175,7 +183,7 @@
    "checkin": "2027-08-08",
    "checkout": "2027-08-12",
    "cancel_by": "2027-08-05",
-   "method": "none"
+   "method": "connector"
   },
   {
    "option_id": "kyoto-hilton-kyoto",
@@ -185,7 +193,7 @@
    "checkin": "2027-08-17",
    "checkout": "2027-08-19",
    "cancel_by": "2027-08-05",
-   "method": "none"
+   "method": "connector"
   },
   {
    "option_id": "tokyo-2-gajoen-tokyo",
@@ -195,7 +203,7 @@
    "checkin": "2027-08-19",
    "checkout": "2027-08-21",
    "cancel_by": "2027-08-14",
-   "method": "none"
+   "method": "connector"
   },
   {
    "option_id": "tokyo-2-hilton-tokyo-odaiba",
@@ -205,7 +213,7 @@
    "checkin": "2027-08-19",
    "checkout": "2027-08-21",
    "cancel_by": "2027-08-16",
-   "method": "none"
+   "method": "connector"
   }
  ]
 }
