@@ -8,3 +8,4 @@
 {"date": "2026-12-21", "at": "2026-12-21T00:29:37Z", "runner": "github-actions", "attempt": 1, "outcome": "ok", "asked": 21, "priced": 21, "requests": 28, "blocked_at": null, "pop": "DFW56-P13"}
 {"date": "2026-12-21", "at": "2026-12-21T18:14:42Z", "runner": "github-actions", "attempt": 2, "outcome": "ok", "asked": 12, "priced": 12, "requests": 24, "blocked_at": null, "pop": "HIO52-P5"}
 {"date": "2026-12-22", "at": "2026-12-22T00:23:08Z", "runner": "github-actions", "attempt": 1, "outcome": "blocked", "asked": 33, "priced": 0, "requests": 1, "blocked_at": {"http": 202, "waf": "challenge", "pop": "IAD61-P10", "request": 1}, "pop": "IAD61-P10"}
+{"date": "2026-12-22", "at": "2026-12-22T03:24:13Z", "runner": "github-actions", "attempt": 2, "outcome": "blocked", "asked": 33, "priced": 0, "requests": 1, "blocked_at": {"http": 202, "waf": "challenge", "pop": "HIO52-P5", "request": 1}, "pop": "HIO52-P5"}
