@@ -12,15 +12,16 @@ Tracks prices for 33 hotel options (Tokyo, Osaka, Kyoto; 2 adults, 1 child aged 
 | `direct_check.py`, `direct_hotels.json` | Hotels' own sites: the 20 direct bookings and how each is checked. Only 1 Hotel Tokyo is asked by script (guest token, then rates; yen after tax). See `docs/direct-sites.md` |
 | `booking_alert.py` | Compares saved Booking.com prices with the booked prices (secret `BOOKED_PRICES`; never print or commit them, the repo is public). One alert per drop |
 | `reader/` | Chrome page reader for IHG, Hyatt and Marriott (14 bookings). Ashley clicks it; `extension/` opens each hotel's page and reads the price reply the page itself receives, `host.py` checks the rows, commits and pushes them on `main`. Only during a check she starts; never unattended |
+| `hilton_save.py` | Checks and saves the prices Hilton's connector gives the cloud task "Japan 2027 Hilton prices" (5 bookings, lowest rate only). The task pushes `data/hilton_*` to `main` |
 | `.github/workflows/daily-prices.yml` | Cron `17 * * * *` UTC: tests (last-good code if they fail) → Booking.com → SerpApi → commit → retry queued after a robot check (`retry-wait` environment, 3 h timer); `report` job fails the run (GitHub e-mails) on every blocked try and on any real problem. Manual inputs: force, serpapi, source |
 | `.github/workflows/watchdog.yml` | Cron `47 * * * *`: keeps the daily workflow on, starts it when a try is due, tells healthchecks whether a try has happened (from 06:00 UK) and whether today is priced (from 13:00 UK) |
 | `.github/workflows/direct-prices.yml`, `booking-alert.yml` | Separate from the Booking.com workflow on purpose; a failure there never touches it |
 | `ops/` | The outside watchdogs: `cloudflare-watchdog.js` (Cloudflare Worker) and `apps-script-watchdog.gs` (Google Apps Script). Deployed by hand; see `docs/redundancy.md` |
 | `dashboard/` | Record of dashboard changes: `CHANGES.md` plus the exact code added to the page, one folder per feature |
 | `run_daily.sh` | Starts the workflow from the Mac; `--local` runs the Booking.com check from home and pushes (main only, clean tree) |
-| `data/` | `booking_latest.json` (today), `booking_prices.jsonl` (history), `booking_requests.jsonl` (one line per attempt), `serpapi_*`, `direct_*` (hotels' own sites), `page_prices.jsonl` (page reader), `booking_alerts.json` |
+| `data/` | `booking_latest.json` (today), `booking_prices.jsonl` (history), `booking_requests.jsonl` (one line per attempt), `serpapi_*`, `direct_*` (hotels' own sites), `page_prices.jsonl` (page reader), `hilton_*`, `booking_alerts.json` |
 | `docs/github-actions-test.md` | Journal: what was tried, what was ruled out, and why |
-| `tests/` | `python3 tests/test_booking.py`, `test_serpapi.py`, `test_direct.py`, `test_reader_host.py` and `node tests/test_reader.mjs`; run all five after any change |
+| `tests/` | `python3 tests/test_booking.py`, `test_serpapi.py`, `test_direct.py`, `test_hilton_save.py`, `test_reader_host.py` and `node tests/test_reader.mjs`; run all six after any change |
 
 ## Rules
 

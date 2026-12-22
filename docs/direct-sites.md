@@ -8,7 +8,7 @@ Looked at on 22 Dec 2026 in Chrome (requests recorded, secret values never saved
 | IHG | 8 | `POST apis.ihg.com/availability/v3/hotels/offers` | HTTP 403, `AkamaiGHost` | `reader/`, when Ashley clicks |
 | Hyatt | 3 | `GET www.hyatt.com/en-US/shop/service/rooms/roomrates/<code>` | Kasada bot check | `reader/`, when Ashley clicks |
 | Marriott | 3 | `POST www.marriott.com/mi/query/PhoenixBookDTTSearchProductsByProperty` | Akamai bot check | `reader/`, when Ashley clicks |
-| Hilton | 5 | Hilton's connector for Claude (`get_pricing`) | HTTP 403 | Works from Claude for all 5, with the child. Not scheduled yet |
+| Hilton | 5 | Hilton's connector for Claude (`get_pricing`) | HTTP 403 | Daily Claude cloud task, saved by `hilton_save.py` |
 
 Also tried on 22 Dec 2026: the DirectBooker connector (a price for 1 of 8 hotels, The Osaka Station Hotel) and Gondola
 (needs an account). Hilton's connector gives only the lowest rate, which was a prepaid one for every stay, not the cheapest cancellable rate.
