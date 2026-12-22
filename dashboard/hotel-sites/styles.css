@@ -1,0 +1,9 @@
+.jp td.two small.warnc{color:var(--amberT)}
+.jp .own{display:block;margin-top:5px;font:500 11px/1.45 var(--mono);color:var(--mute);white-space:normal}
+.jp .own .fig{color:#D9DAF2}
+.jp .own .good{color:var(--good)}
+.jp .ownbox{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 28px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+.jp .ownbox .t{grid-column:1/-1}
+.jp .ownbox .k{font:500 11px var(--mono);color:var(--mute)}
+.jp .ownbox .v{font:700 20px var(--disp)}
+.jp .ownbox .n{font:500 11px/1.4 var(--mono);color:var(--mute)}
