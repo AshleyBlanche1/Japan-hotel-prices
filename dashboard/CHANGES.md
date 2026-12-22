@@ -1,5 +1,32 @@
 # Dashboard changes
 
+## 22 Dec 2026: 11 cancel-by dates corrected (dataset `hotels`, version 5; page version 155)
+
+Eleven of the first 21 options still had the cancel-by date from the 25 Oct spreadsheet, each later than the date in the 21 Dec spreadsheet. All 33 now match the 21 Dec spreadsheet.
+
+| Option | Was | Now |
+|---|---|---|
+| JW Marriott Hotel Tokyo, 8–12 Aug | 4 Aug | 22 Jul |
+| The Prince Park Tower Tokyo, 8–12 Aug | 5 Aug | 3 Aug |
+| Grand Prince Hotel Shin Takanawa, 8–12 Aug | 5 Aug | 3 Aug |
+| The Gate Hotel Osaka by Hulic | 9 Aug | 7 Aug |
+| RIHGA Royal Hotel Osaka | 9 Aug | 11 Jul |
+| The Royal Park Hotel Iconic Osaka Midosuji | 8 Aug | 5 Aug |
+| Dusit Thani Kyoto | 12 Aug | 11 Aug |
+| The Thousand Kyoto | 25 Jul | 14 Jul |
+| JW Marriott Hotel Tokyo, 19–21 Aug | 15 Aug | 2 Aug |
+| Grand Prince Hotel Takanawa, 19–21 Aug | 16 Aug | 16 Jul |
+| Grand Prince Hotel Shin Takanawa, 19–21 Aug | 16 Aug | 14 Aug |
+
+The note above the "Every hotel" table said spreadsheet-only hotels "are not in the daily price checks yet". All 33 are now checked, so it says: A hotel marked “Not tracked” is only in your spreadsheet, with no daily price check.
+
+| File | Where it went |
+|---|---|
+| `hotels-dataset/hotels.json` | Uploaded as the dataset `hotels`' file (asset `52105a5e9b2b7646312f07c5840647bb`, sha256 `2549440f…`); the old file (asset `a25e186bb75a58a78e7c6dedd35d3c4c`) is still attached. The dataset's description now says the dates come from the 21 Dec spreadsheet |
+| `spreadsheet-column/table.html` | One sentence replaced in `<section class="card board" id="drill-down">` |
+
+Not changed: page versions 141–154 were made outside this repo and are not recorded here.
+
 ## 21 Dec 2026: record of page changes made outside this repo (dashboard versions 50–140)
 
 These page changes were made on the dashboard directly, not through this repo. The code below is copied from `files/index.html` at version 140 (17:33 UTC, 21 Dec), so it is what the page runs now. It was copied by hand and syntax-checked, not compared byte for byte.

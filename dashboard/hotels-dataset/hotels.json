@@ -29,7 +29,7 @@
   "booked_via": "Marriott",
   "chain": "Marriott",
   "sites": "Booking.com, Marriott",
-  "cancel_by": "2027-08-04",
+  "cancel_by": "2027-07-22",
   "five_star": true,
   "genius_pct": null
  },
@@ -97,7 +97,7 @@
   "booked_via": "Booking.com",
   "chain": "None",
   "sites": "Booking.com",
-  "cancel_by": "2027-08-05",
+  "cancel_by": "2027-08-03",
   "five_star": true,
   "genius_pct": 15
  },
@@ -114,7 +114,7 @@
   "booked_via": "Booking.com",
   "chain": "None",
   "sites": "Booking.com",
-  "cancel_by": "2027-08-05",
+  "cancel_by": "2027-08-03",
   "five_star": true,
   "genius_pct": 15
  },
@@ -148,7 +148,7 @@
   "booked_via": "Booking.com",
   "chain": "None",
   "sites": "Booking.com",
-  "cancel_by": "2027-08-09",
+  "cancel_by": "2027-08-07",
   "five_star": true,
   "genius_pct": 10
  },
@@ -165,7 +165,7 @@
   "booked_via": "IHG",
   "chain": "IHG",
   "sites": "Booking.com, IHG",
-  "cancel_by": "2027-08-09",
+  "cancel_by": "2027-07-11",
   "five_star": true,
   "genius_pct": null
  },
@@ -182,7 +182,7 @@
   "booked_via": "Booking.com",
   "chain": "None",
   "sites": "Booking.com",
-  "cancel_by": "2027-08-08",
+  "cancel_by": "2027-08-05",
   "five_star": true,
   "genius_pct": null
  },
@@ -199,7 +199,7 @@
   "booked_via": "Booking.com",
   "chain": "None",
   "sites": "Booking.com",
-  "cancel_by": "2027-08-12",
+  "cancel_by": "2027-08-11",
   "five_star": false,
   "genius_pct": null
  },
@@ -233,7 +233,7 @@
   "booked_via": "Booking.com",
   "chain": "None",
   "sites": "Booking.com",
-  "cancel_by": "2027-07-25",
+  "cancel_by": "2027-07-14",
   "five_star": false,
   "genius_pct": null
  },
@@ -267,7 +267,7 @@
   "booked_via": "Marriott",
   "chain": "Marriott",
   "sites": "Booking.com, Marriott",
-  "cancel_by": "2027-08-15",
+  "cancel_by": "2027-08-02",
   "five_star": false,
   "genius_pct": null
  },
@@ -318,7 +318,7 @@
   "booked_via": "Booking.com",
   "chain": "None",
   "sites": "Booking.com",
-  "cancel_by": "2027-08-16",
+  "cancel_by": "2027-07-16",
   "five_star": false,
   "genius_pct": null
  },
@@ -352,7 +352,7 @@
   "booked_via": "Booking.com",
   "chain": "None",
   "sites": "Booking.com",
-  "cancel_by": "2027-08-16",
+  "cancel_by": "2027-08-14",
   "five_star": false,
   "genius_pct": 15
  },
