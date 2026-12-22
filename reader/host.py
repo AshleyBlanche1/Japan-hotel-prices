@@ -74,7 +74,9 @@ def push(repo=REPO, waiting=WAITING):
         raise RuntimeError("the repo folder is not on main")
     if git("diff", "--cached", "--name-only"):
         raise RuntimeError("other changes are staged in the repo folder")
-    git("pull", "--ff-only")
+    # Not "git pull": it reads a list that any other fetch running at the same moment also writes to (22 Dec 2026).
+    git("fetch", "origin", "main:refs/remotes/origin/main")
+    git("merge", "--ff-only", "origin/main")
     have, target = set(lines(repo / TARGET)), repo / TARGET
     new = [x for x in lines(waiting) if x not in have]
     if new:

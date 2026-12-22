@@ -51,6 +51,10 @@ def test_push():
         git("reset", "-q", "--hard")
         assert h.push(r, w) == 1 and not w.exists()
         assert g("-C", str(t / "origin"), "show", "main:data/page_prices.jsonl") == '{"a": 1}\n'
+        g("clone", "-q", str(t / "origin"), str(t / "bot")); b = lambda *x: g("-C", str(t / "bot"), "-c", "user.name=b", "-c", "user.email=b@example.com", *x)
+        (t / "bot/data/y").write_text("y"); b("add", "."); b("commit", "-qm", "bot"); b("push", "-q", "origin", "HEAD:main"); b("push", "-q", "origin", "HEAD:refs/heads/second")
+        git("fetch", "-q", "origin", "main", "second")                                        # another fetch, two branches: must not matter
+        w.write_text('{"b": 2}\n'); assert h.push(r, w) == 1 and (r / "data/y").exists()
         w.write_text('{"a": 1}\n'); assert h.push(r, w) == 0                                  # never twice
 
 
