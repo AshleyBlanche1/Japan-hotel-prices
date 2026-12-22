@@ -9,19 +9,23 @@ Tracks prices for 33 hotel options (Tokyo, Osaka, Kyoto; 2 adults, 1 child aged 
 | `booking_check.py` | Booking.com prices: POST to `/dml/graphql`, no cookies. Up to `MAX_ATTEMPTS` (8) a day, at least `MIN_GAP` (3 h) apart; `--force` ignores both. `--due` says whether a try is due (the watchdogs use it). `--block-report` summarises robot checks |
 | `serpapi_check.py` | Google Hotels via SerpApi: routine every `CHECK_EVERY` (4) days after the last check, plus a rescue when Booking.com is blocked on every attempt. Free tier: 250 searches a month |
 | `hotels.json`, `hotels.py` | The 33 options: dates, Booking.com slug, Google name. The first 21 are also on Google Hotels; the 12 added on 21 Dec 2026 have no `google_name` (Booking.com only, to stay inside SerpApi's free 250). New options go at the end. The dashboard keeps its own copy (`dashboard/hotels-dataset/`): add a hotel to both |
+| `direct_check.py`, `direct_hotels.json` | Hotels' own sites: the 20 direct bookings and how each is checked. Only 1 Hotel Tokyo is asked by script (guest token, then rates; yen after tax). See `docs/direct-sites.md` |
+| `booking_alert.py` | Compares saved Booking.com prices with the booked prices (secret `BOOKED_PRICES`; never print or commit them, the repo is public). One alert per drop |
+| `mac/hotel_site_check.py` | Optional, on Ashley's Mac: opens the Hyatt and Marriott pages weekly and asks Ashley to type the price in. It never reads a page |
 | `.github/workflows/daily-prices.yml` | Cron `17 * * * *` UTC: tests (last-good code if they fail) → Booking.com → SerpApi → commit → retry queued after a robot check (`retry-wait` environment, 3 h timer); `report` job fails the run (GitHub e-mails) on every blocked try and on any real problem. Manual inputs: force, serpapi, source |
 | `.github/workflows/watchdog.yml` | Cron `47 * * * *`: keeps the daily workflow on, starts it when a try is due, tells healthchecks whether a try has happened (from 06:00 UK) and whether today is priced (from 13:00 UK) |
+| `.github/workflows/direct-prices.yml`, `booking-alert.yml` | Separate from the Booking.com workflow on purpose; a failure there never touches it |
 | `ops/` | The outside watchdogs: `cloudflare-watchdog.js` (Cloudflare Worker) and `apps-script-watchdog.gs` (Google Apps Script). Deployed by hand; see `docs/redundancy.md` |
 | `dashboard/` | Record of dashboard changes: `CHANGES.md` plus the exact code added to the page, one folder per feature |
 | `run_daily.sh` | Starts the workflow from the Mac; `--local` runs the Booking.com check from home and pushes (main only, clean tree) |
-| `data/` | `booking_latest.json` (today), `booking_prices.jsonl` (history), `booking_requests.jsonl` (one line per attempt), `serpapi_*` |
+| `data/` | `booking_latest.json` (today), `booking_prices.jsonl` (history), `booking_requests.jsonl` (one line per attempt), `serpapi_*`, `direct_*` (hotels' own sites), `manual_prices.jsonl` (typed in), `booking_alerts.json` |
 | `docs/github-actions-test.md` | Journal: what was tried, what was ruled out, and why |
-| `tests/` | `python3 tests/test_booking.py` and `python3 tests/test_serpapi.py`; run both after any change |
+| `tests/` | `python3 tests/test_booking.py`, `test_serpapi.py`, `test_direct.py` and `test_hotel_site_check.py`; run all four after any change |
 
 ## Rules
 
 - **No bot-protection workarounds**: no proxies, cookie or anti-bot token reuse, browser impersonation or rotating IPs. A robot check (HTTP 202, `x-amzn-waf-action`) is recorded as "robot check", then retried hours later.
-- **Ruled out already** (see the journal): batching via GraphQL aliases (returns the first hotel's results for all) and JSON-array bodies (HTTP 400).
+- **Ruled out already** (see the journal): batching via GraphQL aliases (returns the first hotel's results for all) and JSON-array bodies (HTTP 400); scripts asking IHG, Hyatt, Marriott or Hilton directly (`docs/direct-sites.md`).
 - Copy prices exactly, pence included. Never round or estimate.
 - Commit on a branch. Ashley pushes and merges. No `Co-Authored-By` trailer.
 - Every dashboard change also goes in the repo: the code sent to the page in `dashboard/<feature>/` and an entry in `dashboard/CHANGES.md`, committed on a branch.
