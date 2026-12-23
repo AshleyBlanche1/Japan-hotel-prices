@@ -1,23 +1,23 @@
 {
- "date": "2026-12-22",
- "checked_at": "2026-12-22T11:52:57Z",
+ "date": "2026-12-23",
+ "checked_at": "2026-12-23T08:20:52Z",
  "results": [
   {
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "option_id": "tokyo-1-gajoen-tokyo",
    "site": "Hilton",
-   "checked_at": "2026-12-22T11:52:57Z",
-   "price_any_jpy": 325822,
+   "checked_at": "2026-12-23T08:20:52Z",
+   "price_any_jpy": 325508,
    "rate_any": "Honors Discount Advance Purchase",
    "taxes_included": true,
    "status": "ok",
    "source": "Hilton's connector for Claude (2 adults, 1 child)"
   },
   {
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "option_id": "tokyo-1-hilton-tokyo-odaiba",
    "site": "Hilton",
-   "checked_at": "2026-12-22T11:52:57Z",
+   "checked_at": "2026-12-23T08:20:52Z",
    "price_any_jpy": 179047,
    "rate_any": "Honors Discount Advance Purchase",
    "taxes_included": true,
@@ -25,10 +25,10 @@
    "source": "Hilton's connector for Claude (2 adults, 1 child)"
   },
   {
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "option_id": "kyoto-hilton-kyoto",
    "site": "Hilton",
-   "checked_at": "2026-12-22T11:52:57Z",
+   "checked_at": "2026-12-23T08:20:52Z",
    "price_any_jpy": 83400,
    "rate_any": "Honors Discount Advance Purchase",
    "taxes_included": true,
@@ -36,10 +36,10 @@
    "source": "Hilton's connector for Claude (2 adults, 1 child)"
   },
   {
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "option_id": "tokyo-2-gajoen-tokyo",
    "site": "Hilton",
-   "checked_at": "2026-12-22T11:52:57Z",
+   "checked_at": "2026-12-23T08:20:52Z",
    "price_any_jpy": 169300,
    "rate_any": "Honors Discount Advance Purchase",
    "taxes_included": true,
@@ -47,10 +47,10 @@
    "source": "Hilton's connector for Claude (2 adults, 1 child)"
   },
   {
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "option_id": "tokyo-2-hilton-tokyo-odaiba",
    "site": "Hilton",
-   "checked_at": "2026-12-22T11:52:57Z",
+   "checked_at": "2026-12-23T08:20:52Z",
    "price_any_jpy": 89523,
    "rate_any": "Honors Discount Advance Purchase",
    "taxes_included": true,
