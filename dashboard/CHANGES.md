@@ -1,6 +1,20 @@
 # Dashboard changes
 
 
+## 24 Dec 2026: moving photographs behind the page (dashboard version 195)
+
+The drawn neon skyline and rain are replaced by 21 real photographs of Japan that move. Nothing in the figures, tables, charts or slicers changed. In `moving-background/`: `background.js` and `background.css` are the code, `page.diff` the exact change to `files/index.html`, and `photos.json` the photographs, when each shows, who took it and where it is stored.
+
+- **Three photographs a day**, by UK time: morning from 05:00, afternoon from 12:00, evening from 17:00 (until 04:59). The page changes them by itself.
+- **What moves**: water, mist, clouds, lights and trees, inside outlines drawn for each photograph. Bamboo leans from the foot as one stem; other trees lean and spring back in place.
+- **Behind the whole page.** The photograph stays put while the page scrolls. It is `position: sticky`, not `fixed`: in version 193 it was `fixed` and scrolled away inside the dashboard's own frame. Version 194 fixed that; 195 closed a plain strip under the last card.
+- **Cards** are tinted glass, and the page's colours follow the photograph.
+- **When it can't move**: a still with Reduce Motion on, a plain photograph without WebGL. A failed download is tried again.
+
+Photographs are from Unsplash (free licence, credit not required).
+
+Tested on a copy: 1,620 drawings across 30 slicer settings against version 192, none different; four kinds of frame at two widths, with the photograph covering the window throughout. Checked on the live page from top to bottom at desktop width. Not checked on a real phone.
+
 ## 24 Dec 2026: the booked room in the other charts (dashboard version 192)
 
 Version 191 gave the booked room its own history in the table, card and price trend, but the other charts still mixed in the earlier room. `booked-room-charts/page.diff` is the exact change to `files/index.html`.
