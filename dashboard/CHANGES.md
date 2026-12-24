@@ -1,6 +1,18 @@
 # Dashboard changes
 
 
+## 24 Dec 2026: one exchange rate, and the booked room's own history (dashboard version 191)
+
+`live-rate/page.diff` is the exact change to `files/index.html`.
+
+- **One exchange rate.** Pounds are compared at Booking.com's own rate, taken from the latest day it gave both yen and pounds (used for up to 7 days). The booking and the hotels' own websites are converted from yen at it in CHEAPEST TODAY, LOWEST, VS LOWEST and the trip picks, so the exchange rate never looks like a price change. YOUR SHEET stays as recorded; hover for its value at the latest rate. Until a yen price is saved, everything is worked out as before.
+- **The booked room has its own history.** Once a hotel has a booked-room price, lows, highs and "since" count that room only. Earlier prices, for another room, show as grey dashes in the price trend.
+- **No stand-in room.** From that day on, a Booking.com row that is not for the booked room is ignored, so on a day the booked room isn't found the hotel shows "No price". The older sync would otherwise add its cheapest room.
+- **"Cheapest trip so far"** says so when it was worked out with a different room from the booked one.
+- **Hotel card**: one fact per line. The footnote and the price log's description now say up to eight tries a day.
+
+Tested on a copy with four kinds of day: today's data, all the new details, booked room missing, and no yen.
+
 ## 24 Dec 2026: what a Booking.com price includes (dashboard version 190)
 
 A check of all 33 options against the website found the saved prices right, but the page reading them wrongly in places. `price-details/page.diff` is the exact change to `files/index.html`.
