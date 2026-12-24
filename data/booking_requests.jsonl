@@ -13,3 +13,4 @@
 {"date": "2026-12-23", "at": "2026-12-23T00:35:04Z", "runner": "github-actions", "attempt": 1, "outcome": "ok", "asked": 33, "priced": 33, "requests": 48, "blocked_at": null, "pop": "PHX50-P1"}
 {"date": "2026-12-24", "at": "2026-12-24T00:23:18Z", "runner": "github-actions", "attempt": 1, "outcome": "blocked", "asked": 33, "priced": 0, "requests": 1, "blocked_at": {"http": 202, "waf": "challenge", "pop": "SEA73-P3", "request": 1}, "pop": "SEA73-P3"}
 {"date": "2026-12-24", "at": "2026-12-24T03:24:42Z", "runner": "github-actions", "attempt": 2, "outcome": "blocked", "asked": 33, "priced": 0, "requests": 1, "blocked_at": {"http": 202, "waf": "challenge", "pop": "SEA73-P3", "request": 1}, "pop": "SEA73-P3"}
+{"date": "2026-12-24", "at": "2026-12-24T06:37:01Z", "runner": "github-actions", "attempt": 3, "outcome": "ok", "asked": 33, "priced": 33, "requests": 48, "blocked_at": null, "pop": "DFW56-P13"}
