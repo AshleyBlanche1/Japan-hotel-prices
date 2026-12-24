@@ -1,0 +1,42 @@
+--- files/index.html (version 191)
++++ files/index.html (version 192)
+@@ -577 +577 @@
+-        <span>dashed = no price saved that day</span>
++        <span>dashed = no price saved that day, or a different room</span>
+@@ -1298 +1298,2 @@
+-      const colLow = new Map(checked.map((d) => [d, d3.min(list, (r) => per.get(r.h.option_id).get(d))]));
++      const oldRoom = new Set(list.flatMap((r) => m.series(feed, r.h.option_id).filter((d) => d.other).map((d) => r.h.option_id + '|' + d.date)));
++      const colLow = new Map(checked.map((d) => [d, d3.min(list, (r) => (oldRoom.has(r.h.option_id + '|' + d) ? undefined : per.get(r.h.option_id).get(d)))]));
+@@ -1318,2 +1319,2 @@
+-          const f = hi === lo ? 0 : (v - lo) / (hi - lo), td = el('td', 'pm-v' + (v === colLow.get(d) ? ' lo' : ''), gbp2(v));
+-          td.style.background = 'rgba(61,224,255,' + (0.62 - f * 0.56).toFixed(3) + ')'; td.tabIndex = 0; td.dataset.h = r.h.option_id; td.dataset.d = d;
++          const was = oldRoom.has(r.h.option_id + '|' + d), f = hi === lo ? 0 : (v - lo) / (hi - lo), td = el('td', 'pm-v' + (!was && v === colLow.get(d) ? ' lo' : ''), gbp2(v));
++          td.style.background = was ? 'transparent' : 'rgba(61,224,255,' + (0.62 - f * 0.56).toFixed(3) + ')'; if (was) td.style.color = '#8F8DB8'; td.tabIndex = 0; td.dataset.h = r.h.option_id; td.dataset.d = d;
+@@ -1328,2 +1329,2 @@
+-        const prev = checked.slice(0, checked.indexOf(d)).reverse().find((q) => p.has(q));
+-        const lines = [[state.mode === 'night' ? 'A night' : 'Whole stay', gbp2(v)]];
++        const prev = checked.slice(0, checked.indexOf(d)).reverse().find((q) => p.has(q) && oldRoom.has(td.dataset.h + '|' + q) === oldRoom.has(td.dataset.h + '|' + d));
++        const lines = [[state.mode === 'night' ? 'A night' : 'Whole stay', gbp2(v)]]; if (oldRoom.has(td.dataset.h + '|' + d)) lines.push(['Room', 'not the one you booked']);
+@@ -1477,4 +1478,4 @@
+-    if (state.cal === 'pick' && sel) m.series(state.feed, sel.option_id).forEach((d) => per.set(d.date, { v: d.v, hotel: sel.hotel }));
+-    else s.hotels.forEach((h) => m.series(state.feed, h.option_id).forEach((d) => { const c = per.get(d.date); if (!c || d.v < c.v) per.set(d.date, { v: d.v, hotel: h.hotel }); }));
+-    const all = feedDates(m), vals = [...per.values()].map((x) => x.v), lo = vals.length ? Math.min(...vals) : null, hi = vals.length ? Math.max(...vals) : null;
+-    let bestDate = null, worstDate = null; [...per.keys()].sort().forEach((d) => { if (per.get(d).v === lo) bestDate = d; if (per.get(d).v === hi && !worstDate) worstDate = d; });
++    if (state.cal === 'pick' && sel) m.series(state.feed, sel.option_id).forEach((d) => per.set(d.date, { v: d.v, hotel: sel.hotel, other: d.other }));
++    else s.hotels.forEach((h) => m.series(state.feed, h.option_id).forEach((d) => { const c = per.get(d.date); if (!c || (c.other && !d.other) || (c.other === d.other && d.v < c.v)) per.set(d.date, { v: d.v, hotel: h.hotel, other: d.other }); }));
++    const all = feedDates(m), vals = [...per.values()].filter((x) => !x.other).map((x) => x.v), lo = vals.length ? Math.min(...vals) : null, hi = vals.length ? Math.max(...vals) : null;
++    let bestDate = null, worstDate = null; [...per.keys()].filter((d) => !per.get(d).other).sort().forEach((d) => { if (per.get(d).v === lo) bestDate = d; if (per.get(d).v === hi && !worstDate) worstDate = d; });
+@@ -1504,0 +1506 @@
++      if (x.other) { cell.classList.add('gap'); const ob = el('div'); ob.append(el('div', 'pr', gbp(x.v)), el('div', 'ht', 'different room')); cell.setAttribute('role', 'img'); cell.setAttribute('aria-label', day(d) + ': ' + gbp(x.v) + ', ' + x.hotel + ', not the room you booked'); cell.append(top, ob); return cell; }
+@@ -1537 +1539 @@
+-      const by = new Map(m.series(state.feed, r.h.option_id).map((d) => [d.date, d.v])), inf = r.inf, arc = d3.arc().innerRadius(R0 + ri * W).outerRadius(R0 + ri * W + W - 5).cornerRadius(2);
++      const all = m.series(state.feed, r.h.option_id), by = new Map(all.filter((d) => !d.other).map((d) => [d.date, d.v])), was = new Map(all.filter((d) => d.other).map((d) => [d.date, d.v])), inf = r.inf, arc = d3.arc().innerRadius(R0 + ri * W).outerRadius(R0 + ri * W + W - 5).cornerRadius(2);
+@@ -1543 +1545 @@
+-          p.on('pointerenter pointermove', (ev) => { const [x, y] = d3.pointer(ev, box); if (tt) tt.show(x, y, r.h.hotel, [[day(d), 'no price saved']]); }).on('pointerleave', () => { if (tt) tt.hide(); });
++          p.on('pointerenter pointermove', (ev) => { const [x, y] = d3.pointer(ev, box); if (tt) tt.show(x, y, r.h.hotel, was.has(d) ? [[day(d), gbp(was.get(d))], ['room', 'not the one you booked']] : [[day(d), 'no price saved']]); }).on('pointerleave', () => { if (tt) tt.hide(); });
+@@ -1604 +1606 @@
+-    J.hover(box, f, dates, (d) => ({ title: day(d) + ' · whole stay', lines: all.map((x) => ({ x, p: x.a.find((q) => q.date === d) })).filter((o) => o.p).map((o) => [o.x.s.city + ' · ' + short(o.p.hotel), gbp(o.p.v), col(o.x.s.id).t]) }));
++    J.hover(box, f, dates, (d) => ({ title: day(d) + ' · whole stay', lines: all.map((x) => ({ x, p: x.a.find((q) => q.date === d) })).filter((o) => o.p).map((o) => [o.x.s.city + ' · ' + short(o.p.hotel) + (o.p.other ? ' (other room)' : ''), gbp(o.p.v), col(o.x.s.id).t]) }));
+@@ -1611 +1613 @@
+-      m.fd.filter((d) => d.feed === feed && d.stay_id === s.id).forEach((d) => { const c = per.get(d.date); if (!c || d.price_gbp < c.v) per.set(d.date, { date: d.date, v: d.price_gbp, hotel: d.hotel }); });
++      m.fd.filter((d) => d.feed === feed && d.stay_id === s.id).forEach((d) => { const c = per.get(d.date); if (!c || d.price_gbp < c.v) per.set(d.date, { date: d.date, v: d.price_gbp, hotel: d.hotel, other: !!d.other_room }); });

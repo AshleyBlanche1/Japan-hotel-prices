@@ -1,6 +1,19 @@
 # Dashboard changes
 
 
+## 24 Dec 2026: the booked room in the other charts (dashboard version 192)
+
+Version 191 gave the booked room its own history in the table, card and price trend, but the other charts still mixed in the earlier room. `booked-room-charts/page.diff` is the exact change to `files/index.html`.
+
+- **Fare calendar**: best and dearest day count the booked room only. "The hotel I picked" shows the earlier room's days in grey as "different room"; "Cheapest in this stay" uses the cheapest hotel whose price counts.
+- **Price orbit**: the earlier room's days are dashed outlines, with the price and "not the one you booked" on hover.
+- **Matrix view**: the earlier room's prices are grey and never the day's lowest; the hover compares a price only with the same room.
+- **All stays chart**: the hover says "(other room)".
+
+Whole-trip totals for past days still include the earlier room; "Cheapest trip so far" says so.
+
+Tested on a copy: today's data, the booked room's first and third day, and a day it isn't found.
+
 ## 24 Dec 2026: one exchange rate, and the booked room's own history (dashboard version 191)
 
 `live-rate/page.diff` is the exact change to `files/index.html`.
