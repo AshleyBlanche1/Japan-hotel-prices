@@ -116,6 +116,15 @@ jobs:
           pip install -r requirements.txt
           if [ "$FORCE" = "true" ]; then python -u booking_check.py --write --force
           else python -u booking_check.py --write; fi
+      - name: Booked rooms, and the rows for the dashboard
+        # Prices one particular room for the options in booked_rooms.json, then writes data/dashboard_rows.json.
+        # Its own step with its own tests: nothing here can fail or delay the Booking.com prices saved above.
+        if: ${{ !cancelled() && steps.prices.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          python tests/test_booked_room.py && python -u booked_room_check.py --write || echo "::warning::booked room check failed"
+          python dashboard_rows.py
       - name: Google Hotels prices (SerpApi, 4 days after the last check, or rescue)
         if: ${{ !cancelled() }}   # after Booking.com, even if it failed
         continue-on-error: true

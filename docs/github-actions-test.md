@@ -199,3 +199,11 @@ in `hotels.json`, so they showed "Not tracked". They are now added, Booking.com 
 A run grows from about 28 requests (about 7 minutes) to about 44 (about 11 minutes); the check job's limit is 25.
 The first run after the merge asks only the 12 new options, keeping the day's 21 prices.
 Correction, the same day: both outside watchdogs (Cloudflare and Apps Script, deployed by hand) had 21 written in. On the merge day they saw the 21-row file as complete, so they would not start the run for the 12 new options (the next day was unaffected: no file yet means a try is due). They now read the number of options from `hotels.json` on main each hour (33 if that read fails) and judge a good day as all but 3 priced, so adding a hotel no longer needs them re-pasted. Ashley re-pastes them once for this change.
+
+## 24 Dec 2026: yen, discounts and one particular room
+
+- The search reply can also give the price in the hotel's own currency (`displayPrice.amountPerStayHotelCurr`), the price before discounts (`priceBeforeDiscount`) and each discount (`discounts`). Same request, no extra calls. An unknown field makes Booking.com refuse the whole request (HTTP 200 with a GraphQL error), hence the fallback to the plain request.
+- `selected_currency=JPY` in the address also gives yen, but then not pounds.
+- "Genius discount" is in the signed-out price; the website shows it as "Sign in for this members-only price".
+- The search returns one rate per hotel, the cheapest. The website's price filter (`price=JPY-<yen a night>-max-1`) set just above that rate returns the next one up. That is how `booked_room_check.py` reaches a dearer room.
+- `blockId.mealPlanId` at the Royal Park Iconic: 2 = room only, 1 = breakfast. Other hotels use other numbers (Dusit Thani: 42), so it is set per room in `booked_rooms.json`.

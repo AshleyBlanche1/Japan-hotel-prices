@@ -1,0 +1,115 @@
+--- files/index.html (version 189)
++++ files/index.html (version 190)
+@@ -230,0 +231 @@
++.jp td.pr small{display:block;font:500 10px/1.4 var(--mono);color:var(--mute)}
+@@ -260 +261 @@
+-.jp td.two small{display:block;font-size:10px;color:#8F8DB8}
++.jp td.two small{display:block;white-space:normal;max-width:132px;margin-left:auto;font-size:10px;color:#8F8DB8}
+@@ -514 +515 @@
+-      <p>Whole-stay prices. Your sheet is what you have each hotel booked for, from your Japan 2027 spreadsheet on 21 Dec, and green marks whichever of it and Booking.com is cheaper. Booking.com is the free-cancellation price for 2 adults and 1 child. VS BOOKED is Booking.com today against what you booked. CHEAPEST TODAY is the lowest of today’s Booking.com, Genius, Google Hotels and TripAdvisor (3 guests) prices and your booking. LOWEST is the lowest price on offer now that you can cancel free, from your booking, Booking.com, Genius or the hotel’s own website (its yen converted at your spreadsheet’s rate). Hover over it to see where it is; a * means a cheaper rate exists that can’t be cancelled free, or whose terms aren’t shown, and the hover gives both. A hotel marked “Not tracked” is only in your spreadsheet, with no daily price check. Tap ♥ ★ ◆ to add a hotel to that trip.</p>
++      <p>Whole-stay prices. Your sheet is what you have each hotel booked for, from your Japan 2027 spreadsheet on 21 Dec, and green marks whichever of it and Booking.com is cheaper. Booking.com is the free-cancellation price for 2 adults and 1 child. Under it are the hotel’s own yen price, “members” when you must sign in to get that price, and “+ charges” when Booking.com says extra charges may apply (it doesn’t say how much). VS BOOKED is Booking.com today against what you booked, in yen where Booking.com’s yen price is saved, so the exchange rate doesn’t count as a change; “different room” means the price is not for the room you booked. CHEAPEST TODAY is the lowest of today’s Booking.com, Google Hotels and TripAdvisor (3 guests) prices and your booking; Google Hotels and TripAdvisor prices are for any room. LOWEST is the lowest price on offer now that you can cancel free, from your booking, Booking.com or the hotel’s own website (its yen converted at your spreadsheet’s rate). Hover over it to see where it is; a * means a cheaper rate exists that can’t be cancelled free, or whose terms aren’t shown, and the hover gives both. CANCEL BY is your booking’s date, with the Booking.com price’s own date under it. A hotel marked “Not tracked” is only in your spreadsheet, with no daily price check. Tap ♥ ★ ◆ to add a hotel to that trip.</p>
+@@ -599 +600 @@
+-    <p class="footnote">Booking.com prices are collected every day in the cloud, with no computer needed. If Booking.com blocks the check, it tries again at least three hours later, up to three times a day. On a day it blocks every attempt, Google Hotels prices are saved instead: switch the price source to Google Hotels to see them. TripAdvisor prices are collected in the cloud too. Prices between 26 and 30 October 2026, and Booking.com prices between 10 and 12 November 2026, were not captured. A hotel marked "no price at last check" had no Booking.com price saved on the most recent check, for example because it was sold out for your dates. "G 15%" beside a hotel is its level 2 Genius discount.</p>
++    <p class="footnote">Booking.com prices are collected every day in the cloud, with no computer needed. If Booking.com blocks the check, it tries again at least three hours later, up to three times a day. On a day it blocks every attempt, Google Hotels prices are saved instead: switch the price source to Google Hotels to see them. TripAdvisor prices are collected in the cloud too. Prices between 26 and 30 October 2026, and Booking.com prices between 10 and 12 November 2026, were not captured. A hotel marked "no price at last check" had no Booking.com price saved on the most recent check, for example because it was sold out for your dates. "G 15%" beside a hotel is its level 2 Genius discount. Booking.com prices already include any Genius discount open to every member, so nothing more is taken off here: sign in to see your own price.</p>
+@@ -648 +649 @@
+-  description: 'Last Booking.com whole-stay free-cancellation price for each hotel on each day it was checked.',
++  description: 'Last Booking.com whole-stay free-cancellation price for each hotel on each day it was checked, with what was saved beside it: yen, the price before discounts, whether it needs a sign-in, whether extra charges may apply, the room and its own free-cancellation date.',
+@@ -656 +657,3 @@
+-        if (h) out.set(p.option_id + '|' + p.date, { option_id: p.option_id, stay_id: h.stay_id, hotel: h.hotel, date: String(p.date).slice(0, 10), price_gbp: Number(p.price_gbp) });
++        if (h) out.set(p.option_id + '|' + p.date, { option_id: p.option_id, stay_id: h.stay_id, hotel: h.hotel, date: String(p.date).slice(0, 10), price_gbp: Number(p.price_gbp),
++          price_jpy: p.price_jpy == null ? null : Number(p.price_jpy), before_discount_gbp: p.before_discount_gbp == null ? null : Number(p.before_discount_gbp), members_price: p.members_price === true,
++          extra_charges: p.taxes_included === false, room: p.room || null, booked_room: p.booked_room === true, free_until: p.free_cancellation_until ? String(p.free_cancellation_until).slice(0, 10) : null });
+@@ -708 +711 @@
+-        change_gbp: last.price_gbp - first.price_gbp, low_gbp: Math.min(...own.map((d) => d.price_gbp)), checks: own.length, cancel_by: h.cancel_by };
++        change_gbp: last.price_gbp - first.price_gbp, low_gbp: Math.min(...own.map((d) => d.price_gbp)), checks: own.length, cancel_by: last.free_until || h.cancel_by };
+@@ -772 +775 @@
+-  description: 'Cheapest whole-trip total seen on any day (Booking.com) and how far today is above it, days and prices saved from every source, days from the last Booking.com check to the 8 Aug 2027 flight, and the earliest free-cancellation date among today’s cheapest hotels.',
++  description: 'Cheapest whole-trip total seen on any day (Booking.com) and how far today is above it, days and prices saved from every source, days from the last Booking.com check to the 8 Aug 2027 flight, and the earliest free-cancellation date among today’s cheapest hotels, from the Booking.com price itself.',
+@@ -792,3 +795,4 @@
+-  description: 'One row per hotel option. Booked is what you have the hotel booked for in your Japan 2027 spreadsheet (21 Dec) and where; a tracked hotel not in it keeps its chain website price from your 25 Oct spreadsheet. Booking.com price is its latest free-cancellation whole-stay price; last check move is the size of the change against the previous saved price (direction: fell -1, rose 1); vs booked is Booking.com less booked; lowest is the lowest price on offer now that can be cancelled free (your booking, Booking.com, Genius, or the hotel’s own website converted to pounds), with where it is; the lowest of any kind, including Google Hotels, TripAdvisor and non-refundable rates, is kept beside it; vs lowest is today’s Booking.com price less the refundable lowest; Genius is the Booking.com price less the hotel’s level 2 Genius discount; Google Hotels and TripAdvisor are each hotel’s latest price from those sources within 5 days of their latest check; cheapest today is the lowest of all of these and the booked price, and where it is; night is cheapest today divided by the nights.',
+-  inputs: ['hotels_all', 'prices', 'hotel_latest', 'sheet', 'direct_latest', 'checked'],
+-  fn: (hotels, prices, hotel_latest, sheet, direct_latest, checked) => {
++  description: 'One row per hotel option. Booked is what you have the hotel booked for in your Japan 2027 spreadsheet (21 Dec) and where; a tracked hotel not in it keeps its chain website price from your 25 Oct spreadsheet. Booking.com price is its latest free-cancellation whole-stay price; last check move is the size of the change against the previous saved price (direction: fell -1, rose 1); vs booked is Booking.com less booked, in yen when both are known, and empty when the price is for a different room from the one booked; lowest is the lowest price on offer now that can be cancelled free (your booking, Booking.com, or the hotel’s own website converted to pounds), with where it is; the lowest of any kind, including Google Hotels, TripAdvisor and non-refundable rates, is kept beside it; vs lowest is today’s Booking.com price less the refundable lowest; Google Hotels and TripAdvisor are each hotel’s latest price from those sources within 5 days of their latest check; cheapest today is the lowest of all of these and the booked price, and where it is; night is cheapest today divided by the nights.',
++  inputs: ['hotels_all', 'prices', 'hotel_latest', 'sheet', 'direct_latest', 'checked', 'daily'],
++  fn: (hotels, prices, hotel_latest, sheet, direct_latest, checked, daily) => {
++    const plain = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+@@ -799 +803 @@
+-    const known = ['Booking.com', 'Booking.com via Google Hotels', 'Booking.com via TripAdvisor', 'Public tracker (May 2027 stay)'];
++    const known = ['Booking.com', 'Booking.com via Google Hotels', 'Booking.com via TripAdvisor', 'Public tracker (May 2027 stay)', 'Booking.com (cheapest room)'];
+@@ -813 +817,5 @@
+-      const now = live.length ? live[live.length - 1] : null, prev = live.length > 1 ? live[live.length - 2] : null;
++      // The latest saved Booking.com price and the one before it, with their rooms: a change of room is not a change of price.
++      const [was, is] = [null, null].concat(daily.filter((x) => x.option_id === h.option_id).sort((a, b) => a.date.localeCompare(b.date))).slice(-2);
++      const forBooked = (x) => !!x && (x.booked_room || (!!(sh && sh.room) && plain(x.room).includes(plain(sh.room))));
++      const otherRoom = !!(sh && sh.room && is) && !forBooked(is), moved = !!(is && is.booked_room) && !forBooked(was);
++      const now = live.length ? live[live.length - 1] : null, prev = live.length > 1 && !moved ? live[live.length - 2] : null;
+@@ -815,2 +823,6 @@
+-      const nowR = now == null || stale ? null : Math.round(now), genius = pct && nowR != null && chkGbp == null ? Math.round(now * (1 - pct / 100)) : null;
+-      const offers = [[booked, 'Your booking' + (via ? ' · ' + via : '')], [chkGbp, chkWhere], [genius, 'Genius estimate · ' + pct + '% off £' + nowR + ' · check it'], [nowR, 'Booking.com'], [g == null ? null : Math.round(g), 'Google Hotels'], [t == null ? null : Math.round(t), 'TripAdvisor, 3 guests']].filter((o) => o[0] != null);
++      const nowR = now == null || stale ? null : Math.round(now), bk = 'Booking.com' + (otherRoom ? ', different room' : '');
++      const bookedJpy = sh && sh.price_jpy != null ? Number(sh.price_jpy) : null, nowJpy = nowR == null || !is ? null : is.price_jpy;
++      const inYen = nowJpy != null && bookedJpy != null, comparable = nowR != null && booked != null && !otherRoom;
++      const over = !comparable ? null : inYen ? Math.round(nowJpy - bookedJpy) : nowR - booked;
++      const cheap = is ? priced.filter((p) => p.option_id === h.option_id && p.site === 'Booking.com (cheapest room)' && String(p.date).slice(0, 10) === is.date).pop() : null;
++      const offers = [[booked, 'Your booking' + (via ? ' · ' + via : '')], [chkGbp, chkWhere], [nowR, bk], [g == null ? null : Math.round(g), 'Google Hotels, any room'], [t == null ? null : Math.round(t), 'TripAdvisor, 3 guests, any room']].filter((o) => o[0] != null);
+@@ -822 +834 @@
+-      add(nowR, 'Booking.com', 'yes', 'free cancellation');
++      add(nowR, bk, 'yes', 'free cancellation');
+@@ -824,3 +836,2 @@
+-      add(genius, 'Genius estimate, check it', 'yes', 'free cancellation');
+-      add(g, 'Google Hotels', 'unknown', 'cancellation terms not shown');
+-      add(t, 'TripAdvisor, 3 guests', 'unknown', 'cancellation terms not shown');
++      add(g, 'Google Hotels, any room', 'unknown', 'cancellation terms not shown');
++      add(t, 'TripAdvisor, 3 guests, any room', 'unknown', 'cancellation terms not shown');
+@@ -832 +843 @@
+-        booked_gbp: booked, booked_jpy: sh && sh.price_jpy != null ? Number(sh.price_jpy) : null, booked_via: via, booked_room: sh && sh.room ? sh.room : null,
++        booked_gbp: booked, booked_jpy: bookedJpy, booked_via: via, booked_room: sh && sh.room ? sh.room : null,
+@@ -835 +846,3 @@
+-        vs_booked_gbp: nowR == null || booked == null ? null : Math.abs(nowR - booked), vs_booked_dir: nowR == null || booked == null ? 0 : Math.sign(nowR - booked),
++        vs_booked_gbp: comparable && !inYen ? Math.abs(over) : null, vs_booked_jpy: comparable && inYen ? Math.abs(over) : null, vs_booked_dir: over == null ? 0 : Math.sign(over), other_room: otherRoom && nowR != null,
++        booking_jpy: nowJpy, booking_room: is ? is.room : null, members_price: !!(is && is.members_price), extra_charges: !!(is && is.extra_charges), before_discount_gbp: is ? is.before_discount_gbp : null, booking_free_until: is ? is.free_until : null,
++        cheapest_room_gbp: cheap ? Number(cheap.price_gbp) : null, cheapest_room: cheap ? cheap.room : null,
+@@ -841 +854 @@
+-        genius_pct: pct, genius_gbp: genius, google_gbp: g == null ? null : Math.round(g), tripadvisor_gbp: t == null ? null : Math.round(t),
++        genius_pct: pct, google_gbp: g == null ? null : Math.round(g), tripadvisor_gbp: t == null ? null : Math.round(t),
+@@ -1219,0 +1233,5 @@
++    // What was saved with today's Booking.com price, and what any other source's price leaves out.
++    const mr = J.ok('matrix') ? J.rows('matrix').find((r) => r.option_id === sel.option_id) : null, live = state.feed === 'live' && mr && inf && !stale ? mr : null;
++    const about = live ? [live.booking_jpy == null ? null : J.yen(live.booking_jpy) + ' for the stay', live.booking_room, live.other_room ? 'not the room you booked' : null, live.members_price ? 'members price: sign in to get it' + (live.before_discount_gbp == null ? '' : ' (' + gbp(live.before_discount_gbp) + ' before discounts)') : null,
++      live.extra_charges ? 'extra charges may apply' : null, live.cheapest_room_gbp == null ? null : 'cheapest room here: ' + gbp(live.cheapest_room_gbp)].filter(Boolean) : state.feed !== 'live' && inf ? ['any room'] : [];
++    if (about.length) pr.append(el('div', 'sm', about.join(' · ')));
+@@ -1232 +1250 @@
+-      stat('Cancel by', sel.cancel_by ? d3.utcFormat('%-d %b %y')(J.toD(sel.cancel_by)) : '–'));
++      stat('Cancel by', live && live.booking_free_until ? d3.utcFormat('%-d %b %y')(J.toD(live.booking_free_until)) : sel.cancel_by ? d3.utcFormat('%-d %b %y')(J.toD(sel.cancel_by)) : '–'));
+@@ -1383,2 +1401,2 @@
+-    const move = (v, dir, base) => {
+-      const td = el('td', 'mv'), sp = el('span', null, v == null ? '–' : dir === 0 ? 'same' : (dir < 0 ? '▼ ' : '▲ ') + gbp(v));
++    const move = (v, dir, base, fmt = gbp) => {
++      const td = el('td', 'mv'), sp = el('span', null, v == null ? '–' : dir === 0 ? 'same' : (dir < 0 ? '▼ ' : '▲ ') + fmt(v));
+@@ -1392 +1410 @@
+-      const live = r.stale || r.booking_gbp == null ? null : r.booking_gbp, both = live != null && r.booked_gbp != null;
++      const live = r.stale || r.booking_gbp == null ? null : r.booking_gbp, both = live != null && r.booked_gbp != null && !r.other_room;
+@@ -1394 +1412 @@
+-      if (r.booked_room) { booked.title = 'Booked room: ' + r.booked_room + ' (Booking.com prices are for the cheapest free-cancellation room, so may be a different room)'; }
++      if (r.booked_room) { booked.title = 'Booked room: ' + r.booked_room + (r.other_room ? ' (today’s Booking.com price is for a different room)' : ''); }
+@@ -1395,0 +1414,6 @@
++      if (live != null) {
++        if (r.booking_jpy != null) price.append(el('small', null, J.yen(r.booking_jpy)));
++        const notes = [r.members_price ? 'members' : null, r.extra_charges ? '+ charges' : null].filter(Boolean);
++        if (notes.length) price.append(el('small', null, notes.join(' ')));
++        price.title = [r.booking_room, r.members_price ? 'Members price: sign in to Booking.com to get it' : null, r.extra_charges ? 'Extra charges may apply; Booking.com does not say how much' : null, r.cheapest_room_gbp == null ? null : 'Cheapest room: ' + gbp(r.cheapest_room_gbp) + ' · ' + r.cheapest_room].filter(Boolean).join('\n');
++      }
+@@ -1401 +1425 @@
+-        const short = (w) => (/^Your booking/.test(String(w)) ? 'your booking' : String(w || '').replace(/ \(.*\)$/, '').replace(/, 3 guests$/, ''));
++        const short = (w) => (/^Your booking/.test(String(w)) ? 'your booking' : String(w || '').replace(/ \(.*\)$/, '').replace(/, 3 guests/, ''));
+@@ -1407 +1430,0 @@
+-        if (/estimate/.test(r.low_where || '')) { low.style.color = 'var(--amberT)'; tip.push('Genius estimate: check it on Booking.com'); }
+@@ -1412,3 +1435,5 @@
+-      const vsBooked = r.vs_booked_gbp == null ? el('td', 'dim', '–') : move(r.vs_booked_gbp, r.vs_booked_dir, r.booked_gbp);
+-      const best = el('td', 'two', r.best_gbp == null ? '–' : gbp(r.best_gbp)); if (r.best_where) { best.append(el('small', /estimate/.test(r.best_where) ? 'warnc' : null, r.best_where)); if (/^Your booking/.test(r.best_where)) best.style.color = 'var(--good)'; }
+-      tr.append(name, booked, price, el('td', 'dim', r.night_gbp == null ? '–' : gbp(r.night_gbp)), r.stale ? el('td', 'dim', '–') : move(r.last_move_gbp, r.last_dir, r.booking_gbp), vsBooked, low, vsLow, trend, best, el('td', null, r.cancel_by ? day(r.cancel_by) : '–'));
++      const vsBooked = r.other_room ? el('td', 'dim', 'different room') : r.vs_booked_jpy != null ? move(r.vs_booked_jpy, r.vs_booked_dir, r.booked_jpy, J.yen) : r.vs_booked_gbp == null ? el('td', 'dim', '–') : move(r.vs_booked_gbp, r.vs_booked_dir, r.booked_gbp);
++      const best = el('td', 'two', r.best_gbp == null ? '–' : gbp(r.best_gbp)); if (r.best_where) { best.append(el('small', null, r.best_where)); if (/^Your booking/.test(r.best_where)) best.style.color = 'var(--good)'; }
++      const by = el('td', 'two', r.cancel_by ? day(r.cancel_by) : '–'); by.style.color = 'inherit';
++      if (live != null && r.booking_free_until) by.append(el('small', null, 'Booking.com ' + day(r.booking_free_until)));
++      tr.append(name, booked, price, el('td', 'dim', r.night_gbp == null ? '–' : gbp(r.night_gbp)), r.stale ? el('td', 'dim', '–') : move(r.last_move_gbp, r.last_dir, r.booking_gbp), vsBooked, low, vsLow, trend, best, by);

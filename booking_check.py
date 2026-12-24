@@ -33,6 +33,10 @@ Usage
 Every request is logged on one line: HTTP status, server/via/x-amzn-waf-action headers,
 set-cookie names (never values), response length and whether the body was JSON.
 
+Prices are saved in pounds, and in yen where Booking.com gives the hotel's own currency in the same reply
+(price_jpy), with the price before discounts and each discount. members_price is true when a Genius
+discount is already inside the price: signed out, the website asks you to sign in for it.
+
 Never estimates, converts or carries forward a price: a hotel with no readable price is
 saved with null price fields and a status.
 """
@@ -84,6 +88,14 @@ SEARCH_QUERY = """query HotelPrice($input: SearchQueryInput!) {
     matchingUnitConfigurations { unitConfigurations { name unitId } }
   } } } }
 }"""
+# The same request, also asking for the price in the hotel's own currency (yen) and what has been taken off it.
+# search() goes back to SEARCH_QUERY, word for word the request used until 24 Dec 2026, if Booking.com refuses this one.
+DETAIL_QUERY = (SEARCH_QUERY
+    .replace("displayPrice { amountPerStay { amountUnformatted currency } }",
+             "displayPrice { amountPerStay { amountUnformatted currency } amountPerStayHotelCurr { amountUnformatted currency } }\n"
+             "      priceBeforeDiscount { amountPerStay { amountUnformatted currency } }\n"
+             "      discounts { name { translation } amount { amountUnformatted currency } }")
+    .replace("blockId { roomId occupancy }", "blockId { roomId occupancy mealPlanId }"))
 FREE_CANCELLATION = {"selectedFilters": "fc=2"}  # the website's "Free cancellation" filter (nflt=fc%3D2)
 
 CHALLENGE_MARKERS = ("AwsWafIntegration", "challenge.js", "captcha", "challenge-platform", "px-captcha")
@@ -187,6 +199,47 @@ def search_input(hid, ci, co, filters=None):
                 doAvailabilityCheck=False)
 
 
+def search(client, hid, ci, co, filters=None, label=None):
+    """The search reply for one hotel. Asks for yen and discounts too; if Booking.com refuses that request but
+    answers the plain one, the rest of the run uses the plain one, so pound prices never depend on the extras."""
+    variables = {"input": search_input(hid, ci, co, filters)}
+    if not getattr(client, "plain", False):
+        try:
+            return client.post("HotelPrice", DETAIL_QUERY, variables, label=label)
+        except RuntimeError as e:
+            if not str(e).startswith(("GraphQL:", "HTTP 400")):
+                raise
+            print(f"  yen and discounts refused ({str(e)[:120]}); asking for the pound price only")
+        data = client.post("HotelPrice", SEARCH_QUERY, variables, label=label)
+        client.plain = True
+        return data
+    return client.post("HotelPrice", SEARCH_QUERY, variables, label=label)
+
+
+def extras(pdi):
+    """Yen price, price before discounts and each discount, copied from the reply. None = not given. Never raises:
+    a change in these fields must not cost the pound price."""
+    out = {"price_jpy": None, "before_discount_gbp": None, "discounts": None, "members_price": None}
+
+    def money(x, currency):
+        x = x if isinstance(x, dict) else {}
+        v = x.get("amountUnformatted")
+        ok = isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 and x.get("currency") == currency
+        return round(v, 2) if ok else None
+
+    try:
+        out["price_jpy"] = money((pdi.get("displayPrice") or {}).get("amountPerStayHotelCurr"), "JPY")
+        out["before_discount_gbp"] = money((pdi.get("priceBeforeDiscount") or {}).get("amountPerStay"), "GBP")
+        if isinstance(pdi.get("discounts"), list):
+            found = [{"name": (d.get("name") or {}).get("translation"), "gbp": money(d.get("amount"), "GBP")} for d in pdi["discounts"]]
+            out["discounts"] = found
+            # Booking.com shows a Genius rate signed out as "Sign in for this members-only price"
+            out["members_price"] = any("genius" in (d["name"] or "").lower() for d in found)
+    except (AttributeError, TypeError):
+        pass
+    return out
+
+
 def last_free_cancellation_day(ts):
     """'2027-07-24T15:00:00Z' (= 25 Jul 00:00 in Japan; the website says 'before 25 July') -> '2027-07-24'."""
     if not ts:
@@ -233,12 +286,14 @@ def offer(data, hid):
         # family room 3, Prince hotels 0 (not given). The search already matches rooms to the party
         # ("Recommended for your group"), so only reject a rate explicitly for one guest.
         "fits_party": False if any(o == 1 for o in occupancy) else True,
+        **extras(pdi),
     }, "ok"
 
 
 EMPTY = {"price_gbp": None, "price_any_gbp": None, "genius_gbp": None, "before_discount_gbp": None,
          "price_jpy": None, "room": None, "taxes_included": None, "refundable": False,
-         "free_cancellation_until": None}
+         "free_cancellation_until": None, "discounts": None, "members_price": None}
+EXTRAS = ("price_jpy", "before_discount_gbp", "discounts", "members_price")  # these go with price_gbp
 
 
 def combine(any_offer, any_status, fc_offer=None, fc_status=None):
@@ -251,12 +306,14 @@ def combine(any_offer, any_status, fc_offer=None, fc_status=None):
                taxes_included=any_offer["taxes_included"])
     if any_offer["refundable"]:
         return dict(out, price_gbp=any_offer["price"], refundable=True,
-                    free_cancellation_until=any_offer["free_cancellation_until"], status="ok")
+                    free_cancellation_until=any_offer["free_cancellation_until"], status="ok",
+                    **{k: any_offer.get(k) for k in EXTRAS})
     # The cheapest rate is non-refundable: use the free-cancellation search for price_gbp.
     if fc_offer is not None and fc_offer["refundable"] and fc_offer["fits_party"] is not False:
         return dict(out, price_gbp=fc_offer["price"], room=fc_offer["room"],
                     taxes_included=fc_offer["taxes_included"], refundable=True,
-                    free_cancellation_until=fc_offer["free_cancellation_until"], status="ok")
+                    free_cancellation_until=fc_offer["free_cancellation_until"], status="ok",
+                    **{k: fc_offer.get(k) for k in EXTRAS})
     # fc_status "failed: ..." = the request itself failed. Any other outcome (no rate, or the hotel
     # dropped out of the filtered results) means Booking has no free-cancellation rate for the party.
     if fc_status and fc_status.startswith("failed: "):
@@ -268,13 +325,11 @@ def check(client, slug, ci, co, ids):
     hid = ids.get(slug)
     if hid is None:
         hid = ids[slug] = hotel_id(client, slug, ci, co)
-    any_offer, any_status = offer(client.post("HotelPrice", SEARCH_QUERY, {"input": search_input(hid, ci, co)}), hid)
+    any_offer, any_status = offer(search(client, hid, ci, co), hid)
     fc_offer = fc_status = None
     if any_offer is not None and not any_offer["refundable"]:
         try:
-            fc_offer, fc_status = offer(client.post("HotelPrice", SEARCH_QUERY,
-                                                    {"input": search_input(hid, ci, co, FREE_CANCELLATION)},
-                                                    label="HotelPrice fc=2"), hid)
+            fc_offer, fc_status = offer(search(client, hid, ci, co, FREE_CANCELLATION, label="HotelPrice fc=2"), hid)
         except RobotCheck:
             raise
         except Exception as e:
@@ -285,7 +340,7 @@ def check(client, slug, ci, co, ids):
 def row(today, oid, checked_at, fields, where):
     r = {"date": today, "option_id": oid, "site": SITE, "checked_at": checked_at}
     r.update({k: fields[k] for k in ("price_gbp", "price_any_gbp", "genius_gbp", "before_discount_gbp", "price_jpy",
-                                     "room", "taxes_included", "refundable", "free_cancellation_until")})
+                                     "room", "taxes_included", "refundable", "free_cancellation_until", "discounts", "members_price")})
     r["refundable"] = r["price_gbp"] is not None
     r["source"] = SOURCE.format(where=where)
     r["status"] = fields["status"]

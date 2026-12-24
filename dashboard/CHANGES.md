@@ -1,5 +1,19 @@
 # Dashboard changes
 
+
+## 24 Dec 2026: what a Booking.com price includes (dashboard version 190)
+
+A check of all 33 options against the website found the saved prices right, but the page reading them wrongly in places. `price-details/page.diff` is the exact change to `files/index.html`.
+
+- **Genius estimate removed.** It took the hotel's Genius % off a price that already had a Genius discount in it. "G 15%" stays beside the hotel, as information.
+- **VS BOOKED** says "different room" when the price is not for the booked room, and compares in yen once Booking.com's yen price is saved (in pounds until then), so the exchange rate no longer looks like a price change. LAST CHECK is blank on the day a hotel switches to its booked room.
+- **BOOKING.COM** has the yen price under the pounds, "members" when the price needs a sign-in, and "+ charges" when extra charges may apply. The hotel card spells these out, with the room and the price before discounts.
+- **CANCEL BY** keeps the booking's date and adds the Booking.com price's own date. The card and the "First free-cancel deadline" tile use the price's own date.
+- **Google Hotels and TripAdvisor** prices say "any room".
+- `daily` now carries the details saved with each price; `matrix` also takes `daily`. Site `Booking.com (cheapest room)` is known to `matrix` and shown only on the card and in the price's hover.
+
+Not changed: earlier Royal Park prices are for its cheapest room, so its chart steps up on the day the booked room starts. That is the room, not the price.
+
 ## 22 Dec 2026: the hotels' own website prices (page version 156, new dataset `direct`)
 
 For the 20 hotels booked direct with a chain, the dashboard now shows two prices from the chain's own website, in yen for the whole stay after tax:

@@ -1,0 +1,9 @@
+{
+ "osaka-the-royal-park-hotel-iconic-osaka-midosuji": {
+  "room": "Superior Twin Room (Max 3 Persons)",
+  "room_id": "535253208",
+  "words": ["superior", "twin"],
+  "guests": 3,
+  "room_only_meal_plans": [2]
+ }
+}

@@ -14,7 +14,7 @@ N = len(bc.HOTELS)  # options in hotels.json (33 since 21 Dec 2026)
 JW, HILTON = 14630603, 12078874
 FIELDS = ["date", "option_id", "site", "checked_at", "price_gbp", "price_any_gbp", "genius_gbp",
           "before_discount_gbp", "price_jpy", "room", "taxes_included", "refundable",
-          "free_cancellation_until", "source", "status"]
+          "free_cancellation_until", "discounts", "members_price", "source", "status"]
 STATUSES = ("ok", "non-refundable only", "sold out", "robot check", bc.NOT_LISTED)
 
 
@@ -122,7 +122,7 @@ def test_operation_names_match_queries():
     # The server rejects an operationName that is not defined in the query text
     import inspect, re
     src = inspect.getsource(bc)
-    defined = set(re.findall(r"query (\w+)\(", bc.ID_QUERY + bc.SEARCH_QUERY))
+    defined = set(re.findall(r"query (\w+)\(", bc.ID_QUERY + bc.SEARCH_QUERY + bc.DETAIL_QUERY))
     used = set(re.findall(r'client\.post\("(\w+)"', src))
     assert used and used <= defined, (used, defined)
 
@@ -343,6 +343,75 @@ def test_attempt_log():
         bc.block_report(p)   # prints, must not fail
         assert len(open(p).readlines()) == 2
     bc.block_report(os.path.join(tempfile.gettempdir(), "no-such-file.jsonl"))
+
+
+def detailed(hid, gbp, jpy, before=None, discounts=(), **kw):
+    """A result as DETAIL_QUERY returns it (shape seen on 24 Dec 2026)."""
+    r = result(hid, gbp, **kw)
+    r["priceDisplayInfoIrene"]["displayPrice"]["amountPerStayHotelCurr"] = {"amountUnformatted": jpy, "currency": "JPY"}
+    r["priceDisplayInfoIrene"]["priceBeforeDiscount"] = {"amountPerStay": {"amountUnformatted": before or 0.0, "currency": "GBP" if before else ""}}
+    r["priceDisplayInfoIrene"]["discounts"] = [{"name": {"translation": n}, "amount": {"amountUnformatted": a, "currency": "GBP"}} for n, a in discounts]
+    return r
+
+
+def test_yen_and_discounts():
+    for part in ("amountPerStayHotelCurr", "priceBeforeDiscount", "discounts", "mealPlanId"):
+        assert part in bc.DETAIL_QUERY and part not in bc.SEARCH_QUERY
+    r = fields(page(detailed(JW, 1486.4114121243, 306575.28, 2202.09098, [("Bonus savings", 495.4704707), ("Genius discount", 220.2090981)])), JW)
+    assert (r["price_gbp"], r["price_jpy"], r["before_discount_gbp"]) == (1486.41, 306575.28, 2202.09)
+    assert r["discounts"] == [{"name": "Bonus savings", "gbp": 495.47}, {"name": "Genius discount", "gbp": 220.21}]
+    assert r["members_price"] is True and list(r) == FIELDS
+    # no discount: an empty list, and the reply's 0.0 "before" price is not a price
+    r = fields(page(detailed(JW, 933.04, 192441.384165)), JW)
+    assert r["price_jpy"] == 192441.38 and r["before_discount_gbp"] is None and r["discounts"] == [] and r["members_price"] is False
+    # cheapest rate non-refundable: the yen and discounts belong to the free-cancellation rate that price_gbp is
+    r = fields(page(detailed(JW, 500.0, 103000.0, fc=False)), JW, page(detailed(JW, 600.0, 123600.0, 700.0, [("Genius discount", 100.0)])))
+    assert (r["price_gbp"], r["price_jpy"], r["price_any_gbp"], r["members_price"]) == (600.0, 123600.0, 500.0, True)
+    r = fields(page(detailed(JW, 500.0, 103000.0, fc=False)), JW, page(result(1, 5.0)))
+    assert r["status"] == "non-refundable only" and r["price_jpy"] is None and r["members_price"] is None
+    # changed or broken extras never cost the pound price
+    for bad in ("x", 5, [None], [{"name": "x"}], {"a": 1}):
+        d = detailed(JW, 600.0, 1.0)
+        for k in ("discounts", "priceBeforeDiscount"):
+            d["priceDisplayInfoIrene"][k] = bad
+        assert fields(page(d), JW)["price_gbp"] == 600.0
+
+
+def test_falls_back_to_the_plain_request():
+    class C:
+        def __init__(self, errors):
+            self.errors, self.asked = errors, []
+
+        def post(self, op, query, variables, label=None):
+            self.asked.append("detail" if query == bc.DETAIL_QUERY else "plain")
+            e = self.errors.get(self.asked[-1])
+            if e:
+                raise e
+            return page(result(JW, 600.0))
+
+    ids = {"jw": JW}
+    c = C({"detail": RuntimeError('GraphQL: Cannot query field "discounts" on type "PriceDisplayInfoIrene".')})
+    for _ in range(2):  # asked once with the extras, then plain for the rest of the run
+        r = bc.check(c, "jw", "a", "b", ids)
+        assert r["price_gbp"] == 600.0 and r["price_jpy"] is None and r["discounts"] is None
+    assert c.asked == ["detail", "plain", "plain"]
+    c = C({})
+    assert bc.check(c, "jw", "a", "b", ids)["status"] == "ok" and c.asked == ["detail"]  # no extra request
+    # a robot check or an outage is not retried with the plain request
+    for e in (bc.RobotCheck("HTTP 202"), RuntimeError("HTTP 503")):
+        c = C({"detail": e})
+        try:
+            bc.check(c, "jw", "a", "b", ids)
+            raise AssertionError("should have raised")
+        except (bc.RobotCheck, RuntimeError) as got:
+            assert got is e and c.asked == ["detail"]
+    # both refused: the error is reported, and the extras are not blamed
+    c = C({"detail": RuntimeError("GraphQL: down"), "plain": RuntimeError("GraphQL: down")})
+    try:
+        bc.check(c, "jw", "a", "b", ids)
+        raise AssertionError("should have raised")
+    except RuntimeError:
+        assert not getattr(c, "plain", False)
 
 
 def test_hotels():
