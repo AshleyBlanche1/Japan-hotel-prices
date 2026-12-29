@@ -1,23 +1,23 @@
 {
- "date": "2026-12-28",
- "checked_at": "2026-12-28T00:34:59Z",
+ "date": "2026-12-29",
+ "checked_at": "2026-12-29T00:35:12Z",
  "tries": 1,
  "results": [
   {
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "option_id": "osaka-the-royal-park-hotel-iconic-osaka-midosuji",
    "site": "Booking.com",
-   "checked_at": "2026-12-28T00:34:59Z",
-   "price_gbp": 691.0,
-   "price_jpy": 143220.0,
-   "before_discount_gbp": 987.14,
+   "checked_at": "2026-12-29T00:35:12Z",
+   "price_gbp": 739.01,
+   "price_jpy": 153495.0,
+   "before_discount_gbp": 821.12,
    "discounts": [
     {
-     "name": "Limited-time Deal",
-     "gbp": 296.14
+     "name": "Genius discount",
+     "gbp": 82.11
     }
    ],
-   "members_price": false,
+   "members_price": true,
    "room": "Superior Twin Room (Max 3 Persons) - Non-Smoking",
    "taxes_included": false,
    "refundable": true,
