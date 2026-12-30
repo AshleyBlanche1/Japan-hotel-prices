@@ -19,3 +19,4 @@
 {"date": "2026-12-27", "at": "2026-12-27T00:16:53Z", "runner": "github-actions", "attempt": 1, "outcome": "ok", "asked": 33, "priced": 33, "requests": 48, "blocked_at": null, "pop": "IAD61-P10"}
 {"date": "2026-12-28", "at": "2026-12-28T00:34:59Z", "runner": "github-actions", "attempt": 1, "outcome": "ok", "asked": 33, "priced": 33, "requests": 48, "blocked_at": null, "pop": "IAD61-P10"}
 {"date": "2026-12-29", "at": "2026-12-29T00:35:12Z", "runner": "github-actions", "attempt": 1, "outcome": "ok", "asked": 33, "priced": 33, "requests": 48, "blocked_at": null, "pop": "IAD61-P10"}
+{"date": "2026-12-30", "at": "2026-12-30T00:34:24Z", "runner": "github-actions", "attempt": 1, "outcome": "ok", "asked": 33, "priced": 33, "requests": 48, "blocked_at": null, "pop": "HIO52-P5"}
