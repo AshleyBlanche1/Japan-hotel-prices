@@ -1,12 +1,12 @@
 {
- "date": "2026-12-31",
- "checked_at": "2026-12-31T14:52:53Z",
+ "date": "2027-01-01",
+ "checked_at": "2027-01-01T15:20:07Z",
  "results": [
   {
-   "date": "2026-12-31",
+   "date": "2027-01-01",
    "option_id": "tokyo-1-1-hotel-tokyo",
    "site": "1 Hotels",
-   "checked_at": "2026-12-31T14:52:53Z",
+   "checked_at": "2027-01-01T15:20:07Z",
    "price_jpy": 482381.94,
    "room": "Alcove King",
    "rate": "Flexible Cancellation",
