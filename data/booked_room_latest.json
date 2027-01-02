@@ -1,13 +1,13 @@
 {
- "date": "2027-01-01",
- "checked_at": "2027-01-01T06:36:57Z",
+ "date": "2027-01-02",
+ "checked_at": "2027-01-02T00:25:53Z",
  "tries": 1,
  "results": [
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "osaka-the-royal-park-hotel-iconic-osaka-midosuji",
    "site": "Booking.com",
-   "checked_at": "2027-01-01T06:36:57Z",
+   "checked_at": "2027-01-02T00:25:53Z",
    "price_gbp": 742.55,
    "price_jpy": 153495.0,
    "before_discount_gbp": 825.06,

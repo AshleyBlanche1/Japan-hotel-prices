@@ -1,9 +1,9 @@
 {
- "date": "2027-01-01",
- "checked_at": "2027-01-01T06:36:57Z",
+ "date": "2027-01-02",
+ "checked_at": "2027-01-02T00:25:53Z",
  "results": [
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-1-hotel-tokyo",
    "site": "Booking.com",
    "price_gbp": 2875.47,
@@ -19,10 +19,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-06",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:25:08Z"
+   "checked_at": "2027-01-02T00:13:58Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-jw-marriott-hotel-tokyo",
    "site": "Booking.com",
    "price_gbp": 1847.49,
@@ -38,10 +38,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-07-24",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:25:24Z"
+   "checked_at": "2027-01-02T00:14:18Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-hotel-toranomon-hills",
    "site": "Booking.com",
    "price_gbp": 1694.51,
@@ -57,10 +57,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-06",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:25:54Z"
+   "checked_at": "2027-01-02T00:14:50Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-the-prince-sakura-tower-tokyo",
    "site": "Booking.com",
    "price_gbp": 2154.0,
@@ -76,10 +76,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-06",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:26:12Z"
+   "checked_at": "2027-01-02T00:15:05Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-ana-intercontinental-tokyo",
    "site": "Booking.com",
    "price_gbp": 1175.06,
@@ -89,16 +89,16 @@
    "before_discount_gbp": null,
    "discounts": [],
    "members_price": false,
-   "room": "Premium Twin Room",
+   "room": "Premium King Room",
    "booked_room": null,
    "taxes_included": true,
    "refundable": true,
    "free_cancellation_until": "2027-07-08",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:26:42Z"
+   "checked_at": "2027-01-02T00:15:35Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-the-prince-park-tower-tokyo",
    "site": "Booking.com",
    "price_gbp": 1483.09,
@@ -123,25 +123,25 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-06",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:26:58Z"
+   "checked_at": "2027-01-02T00:15:49Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-grand-prince-hotel-shin-takanawa",
    "site": "Booking.com",
-   "price_gbp": 903.66,
-   "price_jpy": 186798.96,
-   "price_any_gbp": 903.66,
+   "price_gbp": 1004.07,
+   "price_jpy": 207554.4,
+   "price_any_gbp": 1004.07,
    "genius_gbp": null,
-   "before_discount_gbp": 1255.09,
+   "before_discount_gbp": 1394.54,
    "discounts": [
     {
      "name": "Bonus savings",
-     "gbp": 225.92
+     "gbp": 251.02
     },
     {
      "name": "Genius discount",
-     "gbp": 125.51
+     "gbp": 139.45
     }
    ],
    "members_price": true,
@@ -151,10 +151,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-06",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:27:10Z"
+   "checked_at": "2027-01-02T00:16:01Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "osaka-the-osaka-station-hotel",
    "site": "Booking.com",
    "price_gbp": 1425.12,
@@ -170,10 +170,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-11",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:27:29Z"
+   "checked_at": "2027-01-02T00:16:20Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "osaka-the-gate-hotel-osaka-by-hulic",
    "site": "Booking.com",
    "price_gbp": 1538.46,
@@ -198,15 +198,15 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-10",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:27:46Z"
+   "checked_at": "2027-01-02T00:16:37Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "osaka-rihga-royal-hotel-osaka",
    "site": "Booking.com",
-   "price_gbp": 735.2,
-   "price_jpy": 151975.0,
-   "price_any_gbp": 713.15,
+   "price_gbp": 754.31,
+   "price_jpy": 155925.0,
+   "price_any_gbp": 731.68,
    "genius_gbp": null,
    "before_discount_gbp": null,
    "discounts": [],
@@ -217,10 +217,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-07-12",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:28:15Z"
+   "checked_at": "2027-01-02T00:17:05Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "osaka-the-royal-park-hotel-iconic-osaka-midosuji",
    "site": "Booking.com (cheapest room)",
    "price_gbp": 693.57,
@@ -241,10 +241,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-08",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:28:32Z"
+   "checked_at": "2027-01-02T00:17:22Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "kyoto-dusit-thani-kyoto",
    "site": "Booking.com",
    "price_gbp": 498.16,
@@ -259,16 +259,16 @@
     }
    ],
    "members_price": true,
-   "room": "Deluxe Twin Room",
+   "room": "Deluxe King Room",
    "booked_room": null,
    "taxes_included": false,
    "refundable": true,
    "free_cancellation_until": "2027-08-14",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:28:48Z"
+   "checked_at": "2027-01-02T00:17:35Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "kyoto-hotel-the-celestine-kyoto-gion",
    "site": "Booking.com",
    "price_gbp": 544.51,
@@ -289,15 +289,15 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-13",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:29:04Z"
+   "checked_at": "2027-01-02T00:17:51Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "kyoto-the-thousand-kyoto",
    "site": "Booking.com",
    "price_gbp": 501.77,
    "price_jpy": 103723.2,
-   "price_any_gbp": 406.95,
+   "price_any_gbp": 411.09,
    "genius_gbp": null,
    "before_discount_gbp": 995.58,
    "discounts": [
@@ -317,10 +317,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-07-26",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:29:39Z"
+   "checked_at": "2027-01-02T00:18:24Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "kyoto-hilton-kyoto",
    "site": "Booking.com",
    "price_gbp": 546.16,
@@ -336,10 +336,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-16",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:30:04Z"
+   "checked_at": "2027-01-02T00:18:55Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-jw-marriott-hotel-tokyo",
    "site": "Booking.com",
    "price_gbp": 954.34,
@@ -355,15 +355,15 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-04",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:30:22Z"
+   "checked_at": "2027-01-02T00:19:12Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-gajoen-tokyo",
    "site": "Booking.com",
-   "price_gbp": 997.67,
-   "price_jpy": 206232.0,
-   "price_any_gbp": 848.16,
+   "price_gbp": 1093.22,
+   "price_jpy": 225984.0,
+   "price_any_gbp": 929.5,
    "genius_gbp": null,
    "before_discount_gbp": null,
    "discounts": [],
@@ -374,10 +374,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-18",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:30:55Z"
+   "checked_at": "2027-01-02T00:19:37Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-the-prince-sakura-tower-tokyo",
    "site": "Booking.com",
    "price_gbp": 1077.0,
@@ -393,10 +393,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-17",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:31:14Z"
+   "checked_at": "2027-01-02T00:19:52Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-grand-prince-hotel-takanawa",
    "site": "Booking.com",
    "price_gbp": 662.77,
@@ -421,10 +421,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-17",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:31:29Z"
+   "checked_at": "2027-01-02T00:20:11Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-intercontinental-tokyo-bay",
    "site": "Booking.com",
    "price_gbp": 508.92,
@@ -440,10 +440,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-07-19",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:31:41Z"
+   "checked_at": "2027-01-02T00:20:26Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-grand-prince-hotel-shin-takanawa",
    "site": "Booking.com",
    "price_gbp": 520.7,
@@ -468,15 +468,15 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-17",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:31:53Z"
+   "checked_at": "2027-01-02T00:20:39Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-gajoen-tokyo",
    "site": "Booking.com",
-   "price_gbp": 1981.5,
-   "price_jpy": 409602.0,
-   "price_any_gbp": 1684.27,
+   "price_gbp": 1977.11,
+   "price_jpy": 408694.0,
+   "price_any_gbp": 1680.69,
    "genius_gbp": null,
    "before_discount_gbp": null,
    "discounts": [],
@@ -487,10 +487,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-07",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:32:26Z"
+   "checked_at": "2027-01-02T00:21:07Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-grand-prince-hotel-takanawa",
    "site": "Booking.com",
    "price_gbp": 1278.41,
@@ -515,10 +515,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-06",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:32:43Z"
+   "checked_at": "2027-01-02T00:21:18Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-intercontinental-tokyo-bay",
    "site": "Booking.com",
    "price_gbp": 1106.85,
@@ -534,15 +534,15 @@
    "refundable": true,
    "free_cancellation_until": "2027-07-08",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:33:16Z"
+   "checked_at": "2027-01-02T00:21:54Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-grand-hyatt-tokyo",
    "site": "Booking.com",
-   "price_gbp": 2163.27,
-   "price_jpy": 447177.5,
-   "price_any_gbp": 1816.9,
+   "price_gbp": 2158.38,
+   "price_jpy": 446165.5,
+   "price_any_gbp": 1808.34,
    "genius_gbp": null,
    "before_discount_gbp": null,
    "discounts": [],
@@ -553,10 +553,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-05",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:33:42Z"
+   "checked_at": "2027-01-02T00:22:28Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-intercontinental-tokyo-shinagawa",
    "site": "Booking.com",
    "price_gbp": 1664.14,
@@ -572,10 +572,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-07-08",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:34:12Z"
+   "checked_at": "2027-01-02T00:22:55Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-hilton-tokyo-odaiba",
    "site": "Booking.com",
    "price_gbp": 1260.14,
@@ -591,10 +591,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-07",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:34:39Z"
+   "checked_at": "2027-01-02T00:23:24Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "osaka-intercontinental-osaka",
    "site": "Booking.com",
    "price_gbp": 1764.76,
@@ -610,10 +610,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-07-12",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:35:10Z"
+   "checked_at": "2027-01-02T00:23:57Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-hotel-toranomon-hills",
    "site": "Booking.com",
    "price_gbp": 849.4,
@@ -629,10 +629,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-17",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:35:39Z"
+   "checked_at": "2027-01-02T00:24:30Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-ana-intercontinental-tokyo",
    "site": "Booking.com",
    "price_gbp": 559.23,
@@ -648,10 +648,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-07-19",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:35:52Z"
+   "checked_at": "2027-01-02T00:24:48Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-the-prince-park-tower-tokyo",
    "site": "Booking.com",
    "price_gbp": 867.46,
@@ -676,10 +676,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-17",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:36:10Z"
+   "checked_at": "2027-01-02T00:25:01Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-intercontinental-tokyo-shinagawa",
    "site": "Booking.com",
    "price_gbp": 759.51,
@@ -695,10 +695,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-07-19",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:36:30Z"
+   "checked_at": "2027-01-02T00:25:14Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-hilton-tokyo-odaiba",
    "site": "Booking.com",
    "price_gbp": 630.07,
@@ -714,10 +714,10 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-18",
    "source": "Booking.com check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:36:57Z"
+   "checked_at": "2027-01-02T00:25:53Z"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "osaka-the-royal-park-hotel-iconic-osaka-midosuji",
    "site": "Booking.com",
    "price_gbp": 742.55,
@@ -738,7 +738,7 @@
    "refundable": true,
    "free_cancellation_until": "2027-08-08",
    "source": "Booked room check via GitHub (2 adults, 1 child aged 10)",
-   "checked_at": "2027-01-01T06:36:57Z"
+   "checked_at": "2027-01-02T00:25:53Z"
   }
  ]
 }
