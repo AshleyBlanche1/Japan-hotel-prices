@@ -1,23 +1,23 @@
 {
- "date": "2027-01-01",
- "checked_at": "2027-01-01T08:20:50Z",
+ "date": "2027-01-02",
+ "checked_at": "2027-01-02T08:20:57Z",
  "results": [
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-gajoen-tokyo",
    "site": "Hilton",
-   "checked_at": "2027-01-01T08:20:50Z",
-   "price_any_jpy": 330754,
+   "checked_at": "2027-01-02T08:20:57Z",
+   "price_any_jpy": 330047,
    "rate_any": "Honors Discount Advance Purchase",
    "taxes_included": true,
    "status": "ok",
    "source": "Hilton's connector for Claude (2 adults, 1 child)"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-1-hilton-tokyo-odaiba",
    "site": "Hilton",
-   "checked_at": "2027-01-01T08:20:50Z",
+   "checked_at": "2027-01-02T08:20:57Z",
    "price_any_jpy": 179047,
    "rate_any": "Honors Discount Advance Purchase",
    "taxes_included": true,
@@ -25,10 +25,10 @@
    "source": "Hilton's connector for Claude (2 adults, 1 child)"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "kyoto-hilton-kyoto",
    "site": "Hilton",
-   "checked_at": "2027-01-01T08:20:50Z",
+   "checked_at": "2027-01-02T08:20:57Z",
    "price_any_jpy": 83400,
    "rate_any": "Honors Discount Advance Purchase",
    "taxes_included": true,
@@ -36,21 +36,21 @@
    "source": "Hilton's connector for Claude (2 adults, 1 child)"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-gajoen-tokyo",
    "site": "Hilton",
-   "checked_at": "2027-01-01T08:20:50Z",
-   "price_any_jpy": 166561,
+   "checked_at": "2027-01-02T08:20:57Z",
+   "price_any_jpy": 182536,
    "rate_any": "Honors Discount Advance Purchase",
    "taxes_included": true,
    "status": "ok",
    "source": "Hilton's connector for Claude (2 adults, 1 child)"
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "option_id": "tokyo-2-hilton-tokyo-odaiba",
    "site": "Hilton",
-   "checked_at": "2027-01-01T08:20:50Z",
+   "checked_at": "2027-01-02T08:20:57Z",
    "price_any_jpy": 89523,
    "rate_any": "Honors Discount Advance Purchase",
    "taxes_included": true,
